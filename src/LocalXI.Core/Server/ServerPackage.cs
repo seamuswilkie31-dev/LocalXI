@@ -27,6 +27,21 @@ public sealed partial class ServerPackage
     /// <summary>The game client version the server expects, e.g. "30261006_0".</summary>
     public string? ClientVersion { get; }
 
+    /// <summary>
+    /// The client version the server pinned in components.json expects, for showing before the server is installed.
+    /// Update it with the server pin.
+    /// </summary>
+    public const string PinnedClientVersion = "30261006_0";
+
+    /// <summary>"Needs FFXI from 6 October 2026 (30261006_0) or newer", for the sidebar.</summary>
+    public static string MinimumClientText(string? clientVersion)
+    {
+        var version = string.IsNullOrWhiteSpace(clientVersion) ? PinnedClientVersion : clientVersion;
+        var date = Game.FfxiInstallation.ParseClientVersionDate(version);
+        var when = date is { } d ? $"from {d.ToString("d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture)} " : "";
+        return $"Needs FFXI {when}({version}) or newer";
+    }
+
     public IReadOnlyList<string> PlayerTables { get; }
 
     public bool LooksValid =>

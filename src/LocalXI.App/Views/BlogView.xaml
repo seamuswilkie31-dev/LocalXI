@@ -1,0 +1,61 @@
+<UserControl x:Class="LocalXI.App.Views.BlogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:news="clr-namespace:LocalXI.Core.News;assembly=LocalXI.Core">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+            <TextBlock Text="Blog" Style="{StaticResource PageTitle}" />
+
+            <Border Style="{StaticResource Card}" Padding="30,26">
+                <StackPanel>
+                    <TextBlock Text="{Binding Post.Title}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Byline}" Style="{StaticResource Hint}" Margin="0,4,0,18" />
+
+                    <ItemsControl ItemsSource="{Binding Post.Blocks}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <ContentControl Content="{Binding}">
+                                    <ContentControl.Style>
+                                        <Style TargetType="ContentControl">
+                                            <Setter Property="ContentTemplate">
+                                                <Setter.Value>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" LineHeight="22" Margin="0,0,0,12" />
+                                                    </DataTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Kind}" Value="{x:Static news:BlogBlockKind.Heading}">
+                                                    <Setter Property="ContentTemplate">
+                                                        <Setter.Value>
+                                                            <DataTemplate>
+                                                                <TextBlock Text="{Binding Text}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                                           Foreground="{DynamicResource GoldBrush}" Margin="0,8,0,8" />
+                                                            </DataTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Kind}" Value="{x:Static news:BlogBlockKind.Bullet}">
+                                                    <Setter Property="ContentTemplate">
+                                                        <Setter.Value>
+                                                            <DataTemplate>
+                                                                <DockPanel Margin="6,0,0,8">
+                                                                    <TextBlock DockPanel.Dock="Left" Text="•" Foreground="{DynamicResource GoldBrush}" Margin="0,0,10,0" />
+                                                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" LineHeight="22" />
+                                                                </DockPanel>
+                                                            </DataTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ContentControl.Style>
+                                </ContentControl>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

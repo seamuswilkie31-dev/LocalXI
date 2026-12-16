@@ -67,12 +67,12 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="#151C25" CornerRadius="6" Padding="12,8" Margin="0,0,10,10" MinWidth="130">
+                                <Border Background="{DynamicResource InsetBrush}" CornerRadius="6" Padding="12,8" Margin="0,0,10,10" MinWidth="130">
                                     <StackPanel Orientation="Horizontal">
                                         <Ellipse Width="10" Height="10" Fill="{Binding State, Converter={StaticResource ProcessStateBrush}}" Margin="0,0,8,0" />
                                         <StackPanel>
                                             <TextBlock Text="{Binding Description}" FontWeight="SemiBold" />
-                                            <TextBlock Text="{Binding State}" Foreground="{StaticResource SubtleTextBrush}" FontSize="12" />
+                                            <TextBlock Text="{Binding State}" Foreground="{DynamicResource SubtleTextBrush}" FontSize="12" />
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
@@ -82,6 +82,45 @@
                     <TextBlock Style="{StaticResource Hint}"
                                Text="The server starts when you press Play and stops (with an automatic backup) when you close the game." />
                 </StackPanel>
+            </Border>
+
+            <!-- The latest blog post, said by a piece of fan art (a different one each time LocalXI opens). -->
+            <Border Style="{StaticResource Card}" Padding="34,28,22,18">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Margin="0,0,0,0" MinHeight="120">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="22" />
+                        </Grid.ColumnDefinitions>
+                        <Border Background="{DynamicResource InsetBrush}" CornerRadius="3" Padding="26,24">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding BlogTitle}" FontSize="19" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" />
+                                <TextBlock TextAlignment="Center" Margin="0,14,0,0" FontSize="17" FontWeight="SemiBold">
+                                    <Hyperlink Command="{Binding ReadBlogCommand}" Foreground="{DynamicResource GoldBrush}" TextDecorations="None">
+                                        <Run Text="Click here to read our latest blog!" />
+                                    </Hyperlink>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                        <!-- The bubble's tail, pointing at the art. -->
+                        <Path Grid.Column="1" Fill="{DynamicResource InsetBrush}" Data="M0,0 L22,30 L0,44 Z" VerticalAlignment="Top" Margin="0,22,0,0" />
+                    </Grid>
+
+                    <TextBlock Grid.Row="1" Text="{Binding Mascot.Credit}" Style="{StaticResource Hint}" FontSize="16"
+                               VerticalAlignment="Bottom" Margin="0,22,0,4" />
+
+                    <Image Grid.Column="1" Grid.RowSpan="2" Source="{Binding Mascot.Source}" Height="240" Margin="4,-12,0,0"
+                           RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Bottom" ToolTip="{Binding Mascot.Credit}" />
+                </Grid>
             </Border>
         </StackPanel>
     </ScrollViewer>

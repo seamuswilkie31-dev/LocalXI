@@ -7,7 +7,7 @@
     <RootNamespace>LocalXI.App</RootNamespace>
     <AssemblyName>LocalXI</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <!-- Drawn by tools\make-icon.ps1. -->
+    <!-- Made from the mascot art by tools\make-mascot-icon.ps1. -->
     <ApplicationIcon>Assets\LocalXI.ico</ApplicationIcon>
     <!-- WPF0001: the Fluent ThemeMode API is still marked experimental. -->
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
@@ -19,6 +19,9 @@
 
   <ItemGroup>
     <Resource Include="Assets\LocalXI.ico" />
+    <Resource Include="Assets\LocalXI-logo.png" />
+    <Resource Include="Assets\Sprites\*.png" />
+    <Resource Include="Assets\Blog\latest.txt" />
   </ItemGroup>
 
   <ItemGroup>

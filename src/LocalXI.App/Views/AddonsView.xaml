@@ -63,7 +63,7 @@
                                     <CheckBox IsChecked="{Binding Enabled}" VerticalAlignment="Top">
                                         <TextBlock>
                                             <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" />
-                                            <Run Text="{Binding Kind, Mode=OneWay}" Foreground="{StaticResource SubtleTextBrush}" FontSize="12" />
+                                            <Run Text="{Binding Kind, Mode=OneWay}" Foreground="{DynamicResource SubtleTextBrush}" FontSize="12" />
                                         </TextBlock>
                                     </CheckBox>
                                     <StackPanel Grid.Column="1" Margin="8,0,8,0">
@@ -102,7 +102,7 @@
                                     <CheckBox IsChecked="{Binding Enabled}" IsEnabled="{Binding CanLoad}">
                                         <TextBlock>
                                             <Run Text="{Binding Name, Mode=OneWay}" />
-                                            <Run Text="{Binding Kind, Mode=OneWay}" Foreground="{StaticResource SubtleTextBrush}" FontSize="12" />
+                                            <Run Text="{Binding Kind, Mode=OneWay}" Foreground="{DynamicResource SubtleTextBrush}" FontSize="12" />
                                         </TextBlock>
                                     </CheckBox>
                                     <TextBlock Text="{Binding Warning}" Style="{StaticResource Hint}" Margin="12,0,0,0" VerticalAlignment="Center" />

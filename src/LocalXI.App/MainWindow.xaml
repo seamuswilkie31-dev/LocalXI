@@ -3,11 +3,12 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:LocalXI.App.ViewModels"
         xmlns:views="clr-namespace:LocalXI.App.Views"
+        xmlns:themes="clr-namespace:LocalXI.App.Themes"
         Title="LocalXI"
         Icon="Assets/LocalXI.ico"
         Width="1080" Height="740" MinWidth="900" MinHeight="600"
         WindowStartupLocation="CenterScreen"
-        Background="#10151C" Foreground="#E8EDF3" FontSize="14">
+        Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}" FontSize="14">
 
     <Window.Resources>
         <DataTemplate DataType="{x:Type vm:PlayViewModel}">
@@ -34,6 +35,12 @@
         <DataTemplate DataType="{x:Type vm:CreditsViewModel}">
             <views:CreditsView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:BlogViewModel}">
+            <views:BlogView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ThemesViewModel}">
+            <views:ThemesView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:LogsViewModel}">
             <views:LogsView />
         </DataTemplate>
@@ -47,20 +54,28 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Border Background="{StaticResource SidebarBrush}">
+            <Border Background="{DynamicResource SidebarBrush}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Margin="22,26,22,24">
-                        <TextBlock Text="LocalXI" FontSize="28" FontWeight="Bold" Foreground="{StaticResource GoldBrush}" />
+                        <Image Source="Assets/LocalXI-logo.png" Width="150" HorizontalAlignment="Left" Margin="0,0,0,4"
+                               RenderOptions.BitmapScalingMode="HighQuality" ToolTip="LocalXI" />
                         <TextBlock Text="Your own private server" Style="{StaticResource Hint}" />
                     </StackPanel>
 
-                    <Border DockPanel.Dock="Bottom" Padding="22,16" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0">
-                        <TextBlock Text="{Binding ModeSummary}" Style="{StaticResource Hint}" Margin="0" />
+                    <Border DockPanel.Dock="Bottom" Padding="22,16" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,1,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{Binding ModeSummary}" Style="{StaticResource Hint}" Margin="0" />
+                            <TextBlock Text="{Binding MinimumClient}" Style="{StaticResource Hint}" FontSize="11" Margin="0,8,0,0"
+                                       ToolTip="The oldest version of Final Fantasy XI this build of LocalXI accepts. Update the game through PlayOnline if yours is older." />
+                        </StackPanel>
                     </Border>
 
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <RadioButton Style="{StaticResource NavItem}" GroupName="nav" Content="▶  Play"
                                      IsChecked="{Binding CurrentPageName, Converter={StaticResource EnumEquals}, ConverterParameter=Play}" />
+                        <RadioButton Style="{StaticResource NavItem}" GroupName="nav" Content="📰  Blog"
+                                     IsChecked="{Binding CurrentPageName, Converter={StaticResource EnumEquals}, ConverterParameter=Blog}" />
                         <RadioButton Style="{StaticResource NavItem}" GroupName="nav" Content="💾  Saves"
                                      IsChecked="{Binding CurrentPageName, Converter={StaticResource EnumEquals}, ConverterParameter=Saves}" />
                         <RadioButton Style="{StaticResource NavItem}" GroupName="nav" Content="🛠  Modifiers"
@@ -73,11 +88,14 @@
                                      IsChecked="{Binding CurrentPageName, Converter={StaticResource EnumEquals}, ConverterParameter=Network}" />
                         <RadioButton Style="{StaticResource NavItem}" GroupName="nav" Content="⚙  Settings"
                                      IsChecked="{Binding CurrentPageName, Converter={StaticResource EnumEquals}, ConverterParameter=Settings}" />
+                        <RadioButton Style="{StaticResource NavItem}" GroupName="nav" Content="🎨  Themes"
+                                     IsChecked="{Binding CurrentPageName, Converter={StaticResource EnumEquals}, ConverterParameter=Themes}" />
                         <RadioButton Style="{StaticResource NavItem}" GroupName="nav" Content="📜  Logs"
                                      IsChecked="{Binding CurrentPageName, Converter={StaticResource EnumEquals}, ConverterParameter=Logs}" />
                         <RadioButton Style="{StaticResource NavItem}" GroupName="nav" Content="⭐  Credits"
                                      IsChecked="{Binding CurrentPageName, Converter={StaticResource EnumEquals}, ConverterParameter=Credits}" />
                     </StackPanel>
+                    </ScrollViewer>
                 </DockPanel>
             </Border>
 
@@ -89,15 +107,18 @@
 
                 <ContentControl Content="{Binding CurrentPage}" Margin="32,26,32,10" />
 
-                <Border Grid.Row="1" Background="{StaticResource SidebarBrush}" Padding="18,9">
+                <Border Grid.Row="1" Background="{DynamicResource SidebarBrush}" Padding="18,9">
                     <DockPanel>
                         <ProgressBar DockPanel.Dock="Right" Width="140" Height="4" IsIndeterminate="True"
                                      Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
-                        <TextBlock Text="{Binding Status}" Foreground="{StaticResource SubtleTextBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Status}" Foreground="{DynamicResource SubtleTextBrush}" TextTrimming="CharacterEllipsis" />
                     </DockPanel>
                 </Border>
             </Grid>
         </Grid>
+
+        <!-- Snow from the Themes page, over the launcher but under setup (which never shows it). -->
+        <themes:SnowLayer IsSnowing="{Binding ShowSnow}" />
 
         <!-- The setup wizard covers everything until it is finished. -->
         <Grid Background="#10151C" Visibility="{Binding Setup, Converter={StaticResource NullToVisibility}}">

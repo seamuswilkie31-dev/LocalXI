@@ -1,5 +1,16 @@
 # Testing status
 
+## 0.3.0 Pre-Release Build 2 (December 2026, Windows 10 22H2)
+
+- **Unit tests** (`dotnet test`, 174 tests), adding the blog post format, the shipped post, saving the theme and
+  snow, and the minimum game version text.
+- **On screen** (the playtest copy, published as a single file): the new logo, the Blog and Themes menu items, the
+  minimum version under the play mode, the blog bubble with the mascot and its artist credit, the Blog page, and the
+  Christmas theme with text shadows. The theme and snow came back after closing and reopening LocalXI.
+- **Snow**: about 3% of one CPU core while showing, and none while LocalXI is minimised.
+- **Still to check**: the Halloween theme by eye, running setup again with a theme on (setup should stay in the
+  default look), and the new icon in the taskbar and Start menu once installed.
+
 ## 0.3.0 Pre-Release Build 1 (December 2026, Windows 10 22H2)
 
 - **Playtest on the current client** (30261204_0, newer than the server's expected 30261006_0, allowed with a

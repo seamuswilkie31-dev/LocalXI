@@ -16,7 +16,8 @@ friend's world. Your characters are saved on your PC and can be carried to anoth
 
 - Windows 10 or 11, 64-bit, or Linux / Steam Deck through Wine or Proton (experimental, see
   [docs/LINUX.md](docs/LINUX.md))
-- Your own FINAL FANTASY XI install (see below)
+- Your own FINAL FANTASY XI install (see below), updated to at least the version the sidebar names (for this
+  build, 30261006_0, from 6 October 2026)
 - About 2 GB of disk space for LocalXI, plus the game
 - Memory: 8 GB is enough to join a friend; **16 GB recommended to host or play solo** (the classic-era server
   keeps every zone loaded, about 3 GB on its own). With 8 GB or less, turn on **Settings → Server → Low memory
@@ -188,6 +189,14 @@ it off takes its unsold items down.
 
 **Settings → Updates** can keep your current server, or your current Ashita and xiloader, when a newer LocalXI
 ships newer ones. LocalXI never updates anything on its own otherwise, and addons only update when you ask.
+
+## Themes and the blog
+
+The **Themes** page switches the launcher between its default colours, **Christmas** (pine green and holly red) and
+**Halloween** (dark purple and pumpkin orange), and can add falling snow. The choice is saved, so LocalXI opens the
+same way next time; the first-time setup always uses the default look. The **Blog** page has the team's notes on the
+latest build, and the Play page shows its headline beside art made for LocalXI by our community, a different piece
+each time LocalXI opens.
 
 ## Seasonal events
 

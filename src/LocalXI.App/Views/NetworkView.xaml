@@ -72,7 +72,7 @@
                             <DataTemplate>
                                 <TextBlock Margin="0,2">
                                     <Run Text="{Binding Login, Mode=OneWay}" FontWeight="SemiBold" />
-                                    <Run Text="{Binding Characters, Mode=OneWay, StringFormat='({0} characters)'}" Foreground="{StaticResource SubtleTextBrush}" />
+                                    <Run Text="{Binding Characters, Mode=OneWay, StringFormat='({0} characters)'}" Foreground="{DynamicResource SubtleTextBrush}" />
                                 </TextBlock>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

@@ -9,7 +9,7 @@
         </Grid.RowDefinitions>
 
         <StackPanel MaxWidth="760" Margin="32,32,32,18">
-            <TextBlock Text="Welcome to LocalXI" FontSize="30" FontWeight="Bold" Foreground="{StaticResource GoldBrush}" />
+            <TextBlock Text="Welcome to LocalXI" FontSize="30" FontWeight="Bold" Foreground="{DynamicResource GoldBrush}" />
             <TextBlock Style="{StaticResource Hint}">
                 <Run Text="Step" />
                 <Run Text="{Binding StepNumber, Mode=OneWay}" />
@@ -66,8 +66,8 @@
                                 <TextBlock Margin="0,3" TextWrapping="Wrap">
                                     <Run Text="{Binding Passed, Mode=OneWay, Converter={StaticResource CheckMark}}" Foreground="{Binding Passed, Converter={StaticResource CheckBrush}}" FontWeight="Bold" />
                                     <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" />
-                                    <Run Text="-" Foreground="{StaticResource SubtleTextBrush}" />
-                                    <Run Text="{Binding Detail, Mode=OneWay}" Foreground="{StaticResource SubtleTextBrush}" />
+                                    <Run Text="-" Foreground="{DynamicResource SubtleTextBrush}" />
+                                    <Run Text="{Binding Detail, Mode=OneWay}" Foreground="{DynamicResource SubtleTextBrush}" />
                                 </TextBlock>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -178,7 +178,7 @@
             </StackPanel>
         </ScrollViewer>
 
-        <Border Grid.Row="2" Background="{StaticResource SidebarBrush}" Padding="32,14"
+        <Border Grid.Row="2" Background="{DynamicResource SidebarBrush}" Padding="32,14"
                 Visibility="{Binding IsInstallStep, Converter={StaticResource InverseBoolToVisibility}}">
             <DockPanel MaxWidth="760">
                 <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="Next" Command="{Binding NextCommand}" />

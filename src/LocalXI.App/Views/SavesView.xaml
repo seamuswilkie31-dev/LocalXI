@@ -27,7 +27,7 @@
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
                                         <TextBlock Grid.Column="1" Text="{Binding Job}" />
-                                        <TextBlock Grid.Column="2" Foreground="{StaticResource SubtleTextBrush}">
+                                        <TextBlock Grid.Column="2" Foreground="{DynamicResource SubtleTextBrush}">
                                             <Run Text="account" />
                                             <Run Text="{Binding Account, Mode=OneWay}" />
                                         </TextBlock>

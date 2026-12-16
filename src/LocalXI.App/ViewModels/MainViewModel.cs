@@ -23,6 +23,8 @@ public sealed partial class MainViewModel : ObservableObject
         Settings = new SettingsViewModel(this);
         AuctionBot = new AuctionBotViewModel(this);
         Credits = new CreditsViewModel(this);
+        Blog = new BlogViewModel(this);
+        Themes = new ThemesViewModel(this);
 
         CurrentPageName = "Play";
         RefreshModeSummary();
@@ -30,6 +32,8 @@ public sealed partial class MainViewModel : ObservableObject
         {
             StartSetup(resume: false);
         }
+
+        ApplyAppearance();
     }
 
     public LauncherService Launcher { get; }
@@ -41,6 +45,18 @@ public sealed partial class MainViewModel : ObservableObject
     public SettingsViewModel Settings { get; }
     public AuctionBotViewModel AuctionBot { get; }
     public CreditsViewModel Credits { get; }
+    public BlogViewModel Blog { get; }
+    public ThemesViewModel Themes { get; }
+
+    /// <summary>The art beside the blog bubble on the Play page, picked for this launch.</summary>
+    public MascotArt Mascot => MascotArt.ThisLaunch;
+
+    /// <summary>The oldest game version this build accepts, shown in the sidebar.</summary>
+    public string MinimumClient => ServerPackage.MinimumClientText(Launcher.ServerPackage.ClientVersion);
+
+    /// <summary>Snow is falling (the Themes page; never during setup).</summary>
+    [ObservableProperty]
+    private bool _showSnow;
     public LogsViewModel Logs { get; }
 
     [ObservableProperty]
@@ -73,6 +89,8 @@ public sealed partial class MainViewModel : ObservableObject
             "Settings" => Settings,
             "AuctionBot" => AuctionBot,
             "Credits" => Credits,
+            "Blog" => Blog,
+            "Themes" => Themes,
             "Logs" => Logs,
             _ => Play,
         };
@@ -81,10 +99,25 @@ public sealed partial class MainViewModel : ObservableObject
 
     public void StartSetup(bool resume) => Setup = new SetupViewModel(this, resume);
 
+    partial void OnSetupChanged(SetupViewModel? value) => ApplyAppearance();
+
+    /// <summary>
+    /// Shows the saved theme and snow, except while the setup wizard is up: setup always looks like the default theme.
+    /// </summary>
+    public void ApplyAppearance()
+    {
+        var setup = Setup is not null || !Launcher.Config.SetupComplete;
+        var appearance = Launcher.Config.Appearance;
+        LocalXI.App.Themes.ThemeManager.Apply(setup ? LauncherTheme.Default : appearance.Theme);
+        ShowSnow = !setup && appearance.Snow;
+    }
+
     public void FinishSetup()
     {
         Setup = null;
         Launcher.Reload();
+        ApplyAppearance();
+        OnPropertyChanged(nameof(MinimumClient));
         RefreshModeSummary();
         CurrentPageName = "Play";
         CurrentPage?.OnShown();

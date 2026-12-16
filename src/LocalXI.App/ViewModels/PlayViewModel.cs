@@ -36,6 +36,11 @@ public sealed partial class PlayViewModel : PageViewModel
     public string HostAddress => Launcher.Config.Host.AdvertisedIp;
     public string JoinAddress => Launcher.Config.Join.ServerAddress;
     public string AccountName => Launcher.Config.Account.Username;
+    public string BlogTitle => BlogViewModel.Latest.Title;
+    public MascotArt Mascot => MascotArt.ThisLaunch;
+
+    [RelayCommand]
+    private void ReadBlog() => Main.CurrentPageName = "Blog";
 
     public override void OnShown()
     {

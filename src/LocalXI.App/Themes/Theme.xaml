@@ -2,12 +2,22 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:conv="clr-namespace:LocalXI.App.Converters">
 
-    <!-- Palette. The Fluent dark theme styles the controls; these cover the launcher's own surfaces. -->
+    <!-- Palette. The Fluent dark theme styles the controls; these cover the launcher's own surfaces. The Themes page
+         recolours them in place (ThemeManager), so they stay plain SolidColorBrushes. -->
+    <SolidColorBrush x:Key="WindowBrush" Color="#10151C" />
+    <SolidColorBrush x:Key="TextBrush" Color="#E8EDF3" />
+    <SolidColorBrush x:Key="InsetBrush" Color="#151C25" />
     <SolidColorBrush x:Key="SidebarBrush" Color="#141A22" />
     <SolidColorBrush x:Key="CardBrush" Color="#1C2430" />
     <SolidColorBrush x:Key="CardBorderBrush" Color="#2C3846" />
     <SolidColorBrush x:Key="SubtleTextBrush" Color="#9AA8B8" />
     <SolidColorBrush x:Key="GoldBrush" Color="#D9B25A" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#E6C273" />
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#C29A45" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#1A1406" />
+    <SolidColorBrush x:Key="NavHoverBrush" Color="#1F2833" />
+    <SolidColorBrush x:Key="NavSelectedBrush" Color="#263140" />
+    <SolidColorBrush x:Key="HoverBorderBrush" Color="#4A5A6E" />
     <SolidColorBrush x:Key="GoodBrush" Color="#5FBF8A" />
     <SolidColorBrush x:Key="WarnBrush" Color="#E2B54F" />
     <SolidColorBrush x:Key="BadBrush" Color="#E06C6C" />
@@ -37,14 +47,14 @@
     </Style>
 
     <Style x:Key="Hint" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource SubtleTextBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource SubtleTextBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="Margin" Value="0,2,0,8" />
     </Style>
 
     <Style x:Key="Card" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource CardBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="18" />
@@ -52,8 +62,8 @@
     </Style>
 
     <Style x:Key="PrimaryButton" TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource GoldBrush}" />
-        <Setter Property="Foreground" Value="#1A1406" />
+        <Setter Property="Background" Value="{DynamicResource GoldBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Padding" Value="22,9" />
         <Setter Property="Cursor" Value="Hand" />
@@ -65,10 +75,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="#E6C273" />
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AccentHoverBrush}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="#C29A45" />
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AccentPressedBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bg" Property="Opacity" Value="0.45" />
@@ -86,7 +96,7 @@
 
     <!-- Sidebar navigation: radio buttons that look like a list. -->
     <Style x:Key="NavItem" TargetType="RadioButton">
-        <Setter Property="Foreground" Value="{StaticResource SubtleTextBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource SubtleTextBrush}" />
         <Setter Property="FontSize" Value="15" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
@@ -97,10 +107,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="#1F2833" />
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource NavHoverBrush}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="#263140" />
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource NavSelectedBrush}" />
                             <Setter Property="Foreground" Value="White" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -111,22 +121,22 @@
 
     <!-- Big selectable cards for choosing a play mode. -->
     <Style x:Key="ChoiceCard" TargetType="RadioButton">
-        <Setter Property="Foreground" Value="#E8EDF3" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Margin" Value="0,0,0,10" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="Bg" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}"
+                    <Border x:Name="Bg" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
                             BorderThickness="2" CornerRadius="8" Padding="16,12">
                         <ContentPresenter />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bg" Property="BorderBrush" Value="#4A5A6E" />
+                            <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource HoverBorderBrush}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bg" Property="BorderBrush" Value="{StaticResource GoldBrush}" />
+                            <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource GoldBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

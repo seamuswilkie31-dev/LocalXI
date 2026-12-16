@@ -19,6 +19,10 @@ public sealed partial class CreditsViewModel(MainViewModel main) : PageViewModel
         new("Claude Opus (Anthropic)", "Programming"),
     ];
 
+    /// <summary>The fan art shown on the Play page, and the mascot the app icon is made from.</summary>
+    public IReadOnlyList<CreditEntry> Art { get; } =
+        MascotArt.All.Select(art => new CreditEntry(art.Artist, art.File == "localximascot.png" ? "The LocalXI mascot (also the app icon)" : "Play page art")).ToList();
+
     public IReadOnlyList<CreditEntry> Server { get; } =
     [
         new("LandSandBoat server", "The LandSandBoat team and contributors (GPL-3.0)", "https://github.com/LandSandBoat/server"),

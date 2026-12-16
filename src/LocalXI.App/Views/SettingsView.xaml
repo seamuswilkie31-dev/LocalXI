@@ -21,8 +21,8 @@
                                 <TextBlock Margin="0,2" TextWrapping="Wrap">
                                     <Run Text="{Binding Passed, Mode=OneWay, Converter={StaticResource CheckMark}}" Foreground="{Binding Passed, Converter={StaticResource CheckBrush}}" FontWeight="Bold" />
                                     <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" />
-                                    <Run Text="-" Foreground="{StaticResource SubtleTextBrush}" />
-                                    <Run Text="{Binding Detail, Mode=OneWay}" Foreground="{StaticResource SubtleTextBrush}" />
+                                    <Run Text="-" Foreground="{DynamicResource SubtleTextBrush}" />
+                                    <Run Text="{Binding Detail, Mode=OneWay}" Foreground="{DynamicResource SubtleTextBrush}" />
                                 </TextBlock>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -291,7 +291,7 @@
                 <StackPanel>
                     <TextBlock Text="Account" Style="{StaticResource SectionTitle}" />
                     <TextBlock Margin="0,0,0,8">
-                        <Run Text="Logged in as" Foreground="{StaticResource SubtleTextBrush}" />
+                        <Run Text="Logged in as" Foreground="{DynamicResource SubtleTextBrush}" />
                         <Run Text="{Binding Username, Mode=OneWay}" FontWeight="SemiBold" />
                     </TextBlock>
                     <StackPanel Orientation="Horizontal">

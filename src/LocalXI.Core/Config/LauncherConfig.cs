@@ -58,7 +58,25 @@ public sealed class LauncherConfig
     public BackupSettings Backups { get; set; } = new();
     public UpdateSettings Updates { get; set; } = new();
 
+    /// <summary>How the launcher looks (the Themes page).</summary>
+    public AppearanceSettings Appearance { get; set; } = new();
+
     public bool RunsLocalServer => Mode != PlayMode.Join;
+}
+
+public enum LauncherTheme
+{
+    Default,
+    Christmas,
+    Halloween,
+}
+
+public sealed class AppearanceSettings
+{
+    public LauncherTheme Theme { get; set; } = LauncherTheme.Default;
+
+    /// <summary>Snow falling over the launcher window.</summary>
+    public bool Snow { get; set; }
 }
 
 public sealed class DatabaseSettings
