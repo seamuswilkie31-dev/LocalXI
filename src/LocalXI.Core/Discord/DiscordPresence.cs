@@ -22,7 +22,7 @@ public sealed class DiscordPresence : IDisposable
     /// The LocalXI application's ID from the Discord Developer Portal (General Information → Application ID).
     /// Empty turns Rich Presence off.
     /// </summary>
-    public const string ApplicationId = "";
+    public const string ApplicationId = "1582887179024334870";
 
     /// <summary>The Rich Presence art asset uploaded on the portal, the LocalXI icon.</summary>
     public const string IconAsset = "localxi";
