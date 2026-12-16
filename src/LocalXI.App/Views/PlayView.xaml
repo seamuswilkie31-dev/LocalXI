@@ -1,7 +1,8 @@
 <UserControl x:Class="LocalXI.App.Views.PlayView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <!-- No visible scroll bar here: it sat over the cards. The mouse wheel still scrolls when the window is short. -->
+    <ScrollViewer VerticalScrollBarVisibility="Hidden">
         <StackPanel>
             <TextBlock Text="Play" Style="{StaticResource PageTitle}" />
 
