@@ -1,5 +1,13 @@
 # Testing status
 
+## 0.3.0 batch 3 (December 2026, Windows 10 22H2)
+
+- **Unit tests** (`dotnet test`, 178 tests), adding the December default theme (and that a saved choice wins over
+  it), the Discord activity command, and that nothing is sent without an Application ID.
+- **Discord's local connection**: the `discord-ipc-0` pipe answered a handshake with a placeholder ID with "Invalid
+  Client ID" (opcode 2), which LocalXI treats as a refusal and retries later. Still to check once the team's
+  Application ID is in: the profile showing "Playing LocalXI" with the icon, in the launcher and in game.
+
 ## 0.3.0 Pre-Release Build 2 (December 2026, Windows 10 22H2)
 
 - **Unit tests** (`dotnet test`, 174 tests), adding the blog post format, the shipped post, saving the theme and

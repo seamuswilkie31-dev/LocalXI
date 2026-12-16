@@ -9,7 +9,9 @@
 #>
 param(
     [string]$Source = (Join-Path $PSScriptRoot '..\src\LocalXI.App\Assets\Sprites\localximascot.png'),
-    [string]$OutDir = (Join-Path $PSScriptRoot '..\src\LocalXI.App\Assets')
+    [string]$OutDir = (Join-Path $PSScriptRoot '..\src\LocalXI.App\Assets'),
+    # The same icon at 1024px, to upload to the Discord Developer Portal (app icon and the "localxi" art asset).
+    [string]$DiscordIcon = (Join-Path $PSScriptRoot '..\docs\discord\localxi-discord-icon.png')
 )
 
 Add-Type -AssemblyName PresentationCore, WindowsBase
@@ -65,6 +67,8 @@ $writer.Flush()
 
 [System.IO.File]::WriteAllBytes((Join-Path $OutDir 'LocalXI.ico'), $ico.ToArray())
 [System.IO.File]::WriteAllBytes((Join-Path $OutDir 'LocalXI-256.png'), $images[-1])
+New-Item -ItemType Directory -Force (Split-Path $DiscordIcon) | Out-Null
+[System.IO.File]::WriteAllBytes($DiscordIcon, (Render 1024))
 "Wrote LocalXI.ico ($($sizes -join ', ') px) and LocalXI-256.png to $OutDir"
 
 

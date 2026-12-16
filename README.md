@@ -198,6 +198,15 @@ same way next time; the first-time setup always uses the default look. The **Blo
 latest build, and the Play page shows its headline beside art made for LocalXI by our community, a different piece
 each time LocalXI opens.
 
+In December, until you pick a theme or change the snow yourself, LocalXI wears the Christmas theme with snow. Once you
+choose, it keeps your choice all year.
+
+## Discord
+
+While the Discord app is open, your Discord profile shows **Playing LocalXI**, with whether you're in the launcher or
+in game and how you play (solo, hosting or joining, and the era); never your address or your characters. Turn it off
+in **Settings → Display → Show LocalXI on my Discord profile**. ([How the team sets it up](docs/discord/README.md).)
+
 ## Seasonal events
 
 **Settings → Server → Seasonal events** runs LandSandBoat's seasonal events on their usual dates, all year, or not

@@ -37,6 +37,8 @@ public sealed partial class PlayViewModel : PageViewModel
     public string JoinAddress => Launcher.Config.Join.ServerAddress;
     public string AccountName => Launcher.Config.Account.Username;
     public string BlogTitle => BlogViewModel.Latest.Title;
+
+    partial void OnIsGameRunningChanged(bool value) => Main.SetGameRunning(value);
     public MascotArt Mascot => MascotArt.ThisLaunch;
 
     [RelayCommand]

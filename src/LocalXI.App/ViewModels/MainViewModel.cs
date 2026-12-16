@@ -34,6 +34,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         ApplyAppearance();
+        UpdatePresence();
     }
 
     public LauncherService Launcher { get; }
@@ -53,6 +54,47 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>The oldest game version this build accepts, shown in the sidebar.</summary>
     public string MinimumClient => ServerPackage.MinimumClientText(Launcher.ServerPackage.ClientVersion);
+
+    /// <summary>"Playing LocalXI" on the user's Discord profile.</summary>
+    public LocalXI.Core.Discord.DiscordPresence Presence { get; } = new();
+
+    private DateTimeOffset? _gameStartedAt;
+    private readonly DateTimeOffset _openedAt = DateTimeOffset.Now;
+
+    /// <summary>The game started or closed (from the Play page).</summary>
+    public void SetGameRunning(bool running)
+    {
+        _gameStartedAt = running ? _gameStartedAt ?? DateTimeOffset.Now : null;
+        UpdatePresence();
+    }
+
+    /// <summary>Tells Discord what the user is doing: in the launcher or in game, and how they play. No addresses.</summary>
+    public void UpdatePresence()
+    {
+        var config = Launcher.Config;
+        if (!config.ShowOnDiscord)
+        {
+            Presence.Set(null);
+            return;
+        }
+
+        if (Setup is not null || !config.SetupComplete)
+        {
+            Presence.Set(new("Setting up LocalXI", null, _openedAt));
+            return;
+        }
+
+        var era = EraPresets.ShortName(config.Server.Era);
+        var how = config.Mode switch
+        {
+            PlayMode.Host => $"Hosting for friends · {era}",
+            PlayMode.Join => "Playing on a friend's server",
+            _ => $"Playing solo · {era}",
+        };
+        Presence.Set(_gameStartedAt is { } started
+            ? new("In Vana'diel", how, started)
+            : new("In the launcher", how, _openedAt));
+    }
 
     /// <summary>Snow is falling (the Themes page; never during setup).</summary>
     [ObservableProperty]
@@ -99,17 +141,22 @@ public sealed partial class MainViewModel : ObservableObject
 
     public void StartSetup(bool resume) => Setup = new SetupViewModel(this, resume);
 
-    partial void OnSetupChanged(SetupViewModel? value) => ApplyAppearance();
+    partial void OnSetupChanged(SetupViewModel? value)
+    {
+        ApplyAppearance();
+        UpdatePresence();
+    }
 
     /// <summary>
-    /// Shows the saved theme and snow, except while the setup wizard is up: setup always looks like the default theme.
+    /// Shows the saved theme and snow (or, until the user picks, the season's: Christmas with snow in December),
+    /// except while the setup wizard is up: setup always looks like the default theme.
     /// </summary>
     public void ApplyAppearance()
     {
         var setup = Setup is not null || !Launcher.Config.SetupComplete;
-        var appearance = Launcher.Config.Appearance;
-        LocalXI.App.Themes.ThemeManager.Apply(setup ? LauncherTheme.Default : appearance.Theme);
-        ShowSnow = !setup && appearance.Snow;
+        var (theme, snow) = Launcher.Config.Appearance.Effective(DateTime.Now);
+        LocalXI.App.Themes.ThemeManager.Apply(setup ? LauncherTheme.Default : theme);
+        ShowSnow = !setup && snow;
     }
 
     public void FinishSetup()
@@ -117,6 +164,7 @@ public sealed partial class MainViewModel : ObservableObject
         Setup = null;
         Launcher.Reload();
         ApplyAppearance();
+        UpdatePresence();
         OnPropertyChanged(nameof(MinimumClient));
         RefreshModeSummary();
         CurrentPageName = "Play";

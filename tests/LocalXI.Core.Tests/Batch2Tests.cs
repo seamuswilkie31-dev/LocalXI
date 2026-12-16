@@ -94,3 +94,60 @@ public class AppearanceTests
         Assert.Equal("Needs FFXI from 1 November 2026 (30261101_0) or newer", ServerPackage.MinimumClientText("30261101_0"));
     }
 }
+
+// Batch 3: the seasonal default theme and Discord Rich Presence.
+
+public class SeasonalThemeTests
+{
+    [Fact]
+    public void December_DefaultsToChristmasWithSnow_UntilTheUserChooses()
+    {
+        var december = new DateTime(2026, 12, 16);
+        var appearance = new AppearanceSettings();
+        Assert.Equal((LauncherTheme.Christmas, true), appearance.Effective(december));
+        Assert.Equal((LauncherTheme.Default, false), appearance.Effective(new DateTime(2027, 1, 2)));
+
+        appearance.Theme = LauncherTheme.Default;
+        appearance.Snow = false;
+        appearance.Chosen = true;
+        Assert.Equal((LauncherTheme.Default, false), appearance.Effective(december));
+
+        appearance.Theme = LauncherTheme.Halloween;
+        Assert.Equal((LauncherTheme.Halloween, false), appearance.Effective(december));
+    }
+}
+
+public class DiscordPresenceTests
+{
+    [Fact]
+    public void ActivityCommand_HasTheActivityAndIcon()
+    {
+        var since = new DateTimeOffset(2026, 12, 16, 12, 0, 0, TimeSpan.Zero);
+        var json = System.Text.Json.Nodes.JsonNode.Parse(
+            Discord.DiscordPresence.ActivityCommand("123", new("In Vana'diel", "Playing solo · Classic era, level 75", since), 42))!;
+
+        Assert.Equal("SET_ACTIVITY", (string?)json["cmd"]);
+        Assert.Equal(42, (int?)json["args"]!["pid"]);
+        var activity = json["args"]!["activity"]!;
+        Assert.Equal("In Vana'diel", (string?)activity["details"]);
+        Assert.Equal("Playing solo · Classic era, level 75", (string?)activity["state"]);
+        Assert.Equal(since.ToUnixTimeSeconds(), (long?)activity["timestamps"]!["start"]);
+        Assert.Equal("localxi", (string?)activity["assets"]!["large_image"]);
+    }
+
+    [Fact]
+    public void ActivityCommand_Null_ClearsThePresence()
+    {
+        var json = System.Text.Json.Nodes.JsonNode.Parse(Discord.DiscordPresence.ActivityCommand("123", null, 42))!;
+        Assert.Null(json["args"]!["activity"]);
+    }
+
+    [Fact]
+    public void WithoutAnApplicationId_NothingIsSent()
+    {
+        using var presence = new Discord.DiscordPresence("");
+        Assert.False(presence.IsAvailable);
+        presence.Set(new("In the launcher", null, null));
+        Assert.False(presence.IsConnected);
+    }
+}

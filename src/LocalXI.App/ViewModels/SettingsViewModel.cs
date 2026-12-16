@@ -164,6 +164,11 @@ public sealed partial class SettingsViewModel(MainViewModel main) : PageViewMode
     private bool _fps60;
 
     [ObservableProperty]
+    private bool _showOnDiscord;
+
+    public bool DiscordAvailable => Main.Presence.IsAvailable;
+
+    [ObservableProperty]
     private bool _useAshita;
 
     [ObservableProperty]
@@ -361,6 +366,7 @@ public sealed partial class SettingsViewModel(MainViewModel main) : PageViewMode
         WindowsKey = config.Window.WindowsKey;
         SelectedDrawDistance = DrawDistances.FirstOrDefault(d => d.Value == config.Addons.DrawDistance) ?? DrawDistances[0];
         Fps60 = config.Addons.Fps60;
+        ShowOnDiscord = config.ShowOnDiscord;
         Era = config.Server.Era;
         LazyZones = config.Server.LazyZones;
         ServerName = config.Server.ServerName ?? "";
@@ -475,6 +481,7 @@ public sealed partial class SettingsViewModel(MainViewModel main) : PageViewMode
         config.Window.WindowsKey = WindowsKey;
         config.Addons.DrawDistance = SelectedDrawDistance?.Value ?? 0;
         config.Addons.Fps60 = Fps60;
+        config.ShowOnDiscord = ShowOnDiscord;
         config.UseAshita = UseAshita;
         var eraChanged = Era != config.Server.Era;
         config.Server.Era = Era;
@@ -516,6 +523,7 @@ public sealed partial class SettingsViewModel(MainViewModel main) : PageViewMode
             _ => "Settings saved.",
         };
         Main.RefreshModeSummary();
+        Main.UpdatePresence();
         OnShown();
     }
 

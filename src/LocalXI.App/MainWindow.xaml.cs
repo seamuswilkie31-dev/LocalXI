@@ -44,6 +44,7 @@ public partial class MainWindow : Window
         }
         finally
         {
+            vm.Presence.Dispose();
             _shutdownComplete = true;
             // DisposeAsync can finish synchronously (nothing was running), and WPF ignores Close() from inside the
             // Closing event, so close once this event has returned.

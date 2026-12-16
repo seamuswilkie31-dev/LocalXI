@@ -58,6 +58,9 @@ public sealed class LauncherConfig
     public BackupSettings Backups { get; set; } = new();
     public UpdateSettings Updates { get; set; } = new();
 
+    /// <summary>Discord Rich Presence: "Playing LocalXI" on the user's Discord profile while Discord is open.</summary>
+    public bool ShowOnDiscord { get; set; } = true;
+
     /// <summary>How the launcher looks (the Themes page).</summary>
     public AppearanceSettings Appearance { get; set; } = new();
 
@@ -77,6 +80,16 @@ public sealed class AppearanceSettings
 
     /// <summary>Snow falling over the launcher window.</summary>
     public bool Snow { get; set; }
+
+    /// <summary>
+    /// The user has picked a theme or turned the snow on or off on the Themes page. Until then the launcher dresses
+    /// for the season: Christmas with snow in December.
+    /// </summary>
+    public bool Chosen { get; set; }
+
+    /// <summary>The theme and snow to show on the given day.</summary>
+    public (LauncherTheme Theme, bool Snow) Effective(DateTime today) =>
+        !Chosen && today.Month == 12 ? (LauncherTheme.Christmas, true) : (Theme, Snow);
 }
 
 public sealed class DatabaseSettings

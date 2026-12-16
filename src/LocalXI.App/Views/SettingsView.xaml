@@ -83,6 +83,10 @@
                     <CheckBox Content="Always run at 60 frames a second" IsChecked="{Binding Fps60}" Margin="0,10,0,2" IsEnabled="{Binding UseAshita}" />
                     <TextBlock Style="{StaticResource Hint}" Margin="28,0,0,0" TextWrapping="Wrap"
                                Text="The game normally runs at 30. This loads the FPS addon and sets it to 60 (/fps 1) every time the game starts. Needs the game started through Ashita." />
+                    <CheckBox Content="Show LocalXI on my Discord profile" IsChecked="{Binding ShowOnDiscord}" Margin="0,10,0,2"
+                              IsEnabled="{Binding DiscordAvailable}" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="28,0,0,0" TextWrapping="Wrap"
+                               Text="While the Discord app is open, your friends see &quot;Playing LocalXI&quot;, whether you are in the launcher or in game, and how you're playing (solo, hosting or joining, and the era). Never your address or characters." />
                 </StackPanel>
             </Border>
 
