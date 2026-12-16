@@ -1,0 +1,59 @@
+﻿<UserControl x:Class="LocalXI.App.Views.CreditsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <DataTemplate x:Key="CreditRow">
+            <Grid Margin="0,3">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="260" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0">
+                    <Hyperlink Command="{Binding DataContext.OpenLinkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                               CommandParameter="{Binding Link}" IsEnabled="{Binding HasLink}"
+                               Foreground="{StaticResource GoldBrush}" TextDecorations="None">
+                        <Run Text="{Binding Name, Mode=OneWay}" />
+                    </Hyperlink>
+                </TextBlock>
+                <TextBlock Grid.Column="1" Text="{Binding By}" Style="{StaticResource Hint}" Margin="0" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Text="Credits" Style="{StaticResource PageTitle}" />
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="The LocalXI team" Style="{StaticResource SectionTitle}" />
+                    <ItemsControl ItemsSource="{Binding Team}" ItemTemplate="{StaticResource CreditRow}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="The server" Style="{StaticResource SectionTitle}" />
+                    <ItemsControl ItemsSource="{Binding Server}" ItemTemplate="{StaticResource CreditRow}" />
+
+                    <TextBlock Text="The game side" Style="{StaticResource SectionTitle}" Margin="0,18,0,6" />
+                    <ItemsControl ItemsSource="{Binding Client}" ItemTemplate="{StaticResource CreditRow}" />
+
+                    <TextBlock Text="The launcher" Style="{StaticResource SectionTitle}" Margin="0,18,0,6" />
+                    <ItemsControl ItemsSource="{Binding LauncherParts}" ItemTemplate="{StaticResource CreditRow}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Addons and plugins" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8" TextWrapping="Wrap"
+                               Text="Every addon on the Addons page is made by its own author. Click a name to visit its page." />
+                    <ItemsControl ItemsSource="{Binding Addons}" ItemTemplate="{StaticResource CreditRow}" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{Binding Notice}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,14" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -74,6 +74,15 @@
                               IsEnabled="{Binding UseAshita}" />
                     <TextBlock Style="{StaticResource Hint}" Margin="28,0,0,0" TextWrapping="Wrap"
                                Text="The game blocks the Windows key. With this on, the Start menu and shortcuts work, such as Windows+Shift+Left/Right to move the game window to another monitor. Needs the game started through Ashita; takes effect the next time you press Play." />
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,2" IsEnabled="{Binding UseAshita}">
+                        <TextBlock Text="Draw distance (world and characters)" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <ComboBox ItemsSource="{Binding DrawDistances}" SelectedItem="{Binding SelectedDrawDistance}" DisplayMemberPath="Label" Width="190" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Hint}" Margin="28,0,0,0" TextWrapping="Wrap"
+                               Text="Higher numbers draw further, at some cost in frame rate; choosing one loads the DrawDistance addon. You can change it in game too with /drawdistance setworld and setentity." />
+                    <CheckBox Content="Always run at 60 frames a second" IsChecked="{Binding Fps60}" Margin="0,10,0,2" IsEnabled="{Binding UseAshita}" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="28,0,0,0" TextWrapping="Wrap"
+                               Text="The game normally runs at 30. This loads the FPS addon and sets it to 60 (/fps 1) every time the game starts. Needs the game started through Ashita." />
                 </StackPanel>
             </Border>
 
@@ -168,6 +177,64 @@
                     <TextBox Text="{Binding WelcomeMessage, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" MaxLength="400" />
                     <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" TextWrapping="Wrap"
                                Text="Leave the name or message empty for LandSandBoat's own. Movement speed applies to every player (speed gear and Flee still add to it). Sub job level sets how high a support job can reach against the main job, for every player. All of these apply the next time the server starts." />
+
+                    <TextBlock Text="World rules" Style="{StaticResource SectionTitle}" Margin="0,18,0,6" />
+                    <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,8"
+                               Text="Handy when playing alone or with a few friends. Each starts at LandSandBoat's own and applies to everyone the next time the server starts. The EXP rate is on the Modifiers page." />
+                    <WrapPanel>
+                        <StackPanel Margin="0,0,16,8">
+                            <TextBlock Text="Notorious monster pop chance" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding NmSpawnChances}" SelectedItem="{Binding SelectedNmSpawnChance}" DisplayMemberPath="Label" Width="200" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,8">
+                            <TextBlock Text="Notorious monster cooldown" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding NmCooldowns}" SelectedItem="{Binding SelectedNmCooldown}" DisplayMemberPath="Label" Width="200" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,8">
+                            <TextBlock Text="Monster respawn time" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding RespawnPercents}" SelectedItem="{Binding SelectedRespawn}" DisplayMemberPath="Label" Width="200" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,8">
+                            <TextBlock Text="Treasure casket chance" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding CasketRates}" SelectedItem="{Binding SelectedCasketRate}" DisplayMemberPath="Label" Width="200" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,8">
+                            <TextBlock Text="Coffer and chest wait" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding CofferWaits}" SelectedItem="{Binding SelectedCofferWait}" DisplayMemberPath="Label" Width="200" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,8">
+                            <TextBlock Text="Combat and magic skill-ups" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding SkillUpRates}" SelectedItem="{Binding SelectedSkillUpRate}" DisplayMemberPath="Label" Width="200" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,8">
+                            <TextBlock Text="Crafting skill-ups" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding SkillUpRates}" SelectedItem="{Binding SelectedCraftSkillUpRate}" DisplayMemberPath="Label" Width="200" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,8">
+                            <TextBlock Text="Item drop rate" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding SkillUpRates}" SelectedItem="{Binding SelectedDropRate}" DisplayMemberPath="Label" Width="200" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,8">
+                            <TextBlock Text="Treasure Hunter bonus" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding TreasureHunterBonuses}" SelectedItem="{Binding SelectedTreasureHunter}" DisplayMemberPath="Label" Width="200" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,8">
+                            <TextBlock Text="Gil from quests" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding GilRates}" SelectedItem="{Binding SelectedQuestGilRate}" DisplayMemberPath="Label" Width="200" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,8">
+                            <TextBlock Text="Gil dropped by monsters" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding GilRates}" SelectedItem="{Binding SelectedMonsterGilRate}" DisplayMemberPath="Label" Width="200" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,8">
+                            <TextBlock Text="Guild shop stock" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding GuildRestocks}" SelectedItem="{Binding SelectedGuildRestock}" DisplayMemberPath="Label" Width="200" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <CheckBox Content="Regional vendors always sell (whoever holds their region in Conquest)" IsChecked="{Binding RegionalVendorsAlwaysOpen}" Margin="0,4,0,6" />
+                    <CheckBox Content="Easier Full Speed Ahead! (the chocobo license raptor ride for Mapitoto): twice the time, and the raptor tires half as fast" IsChecked="{Binding EasyFullSpeedAhead}" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" TextWrapping="Wrap"
+                               Text="Notorious monster settings cover the ones that pop in place of an ordinary monster; ones with a fixed timer or a trigger item keep their own. The coffer wait is how long other coffers and chests in an area stay empty after one is opened. Guild stock covers the crafting guild shops, so solo players never have to wait for other players to sell to them." />
 
                     <TextBlock Text="Seasonal events" Style="{StaticResource SectionTitle}" Margin="0,18,0,6" />
                     <ItemsControl ItemsSource="{Binding EventRows}">

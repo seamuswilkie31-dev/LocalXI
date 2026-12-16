@@ -40,13 +40,24 @@ public sealed class FfxiInstallation
         checks.Add(new("Game data", missing.Count == 0, missing.Count == 0 ? "All expansion data folders found" : "Missing: " + string.Join(", ", missing)));
 
         var viewer = FindPlayOnlineViewer(ffxiPath);
+        var region = viewer is null ? PlayOnlineRegion.US : PlayOnlineRegistry.DetectRegion(viewer);
         checks.Add(new("PlayOnline", viewer is not null, viewer is not null
-            ? "PlayOnline Viewer found"
-            : "PlayOnline Viewer (polcore.dll) not found. It is installed alongside the game by Square Enix's installer."));
+            ? $"PlayOnline Viewer found ({RegionName(region)} edition)"
+            : "PlayOnline Viewer (polcore.dll, or polcoreeu.dll for Europe) not found. It is installed alongside the game by Square Enix's installer."));
 
         DateTime? buildDate = hasMain ? File.GetLastWriteTime(mainDll) : null;
-        return new FfxiInstallation(ffxiPath, viewer, buildDate, checks);
+        return new FfxiInstallation(ffxiPath, viewer, buildDate, checks) { Region = region };
     }
+
+    /// <summary>The PlayOnline edition installed: North American, European or Japanese.</summary>
+    public PlayOnlineRegion Region { get; private init; }
+
+    public static string RegionName(PlayOnlineRegion region) => region switch
+    {
+        PlayOnlineRegion.EU => "European",
+        PlayOnlineRegion.JP => "Japanese",
+        _ => "North American",
+    };
 
     /// <summary>
     /// Compares the client against the server's expected version string (e.g. "30261006_0", where the date is
@@ -76,21 +87,19 @@ public sealed class FfxiInstallation
 
     public static string? FindPlayOnlineViewer(string ffxiPath)
     {
+        // The viewer next to this game folder first, then any edition's registered one (North American, European, Japanese).
         var candidates = new List<string>();
-        if (PlayOnlineRegistry.Read() is { ViewerPath: { } registered })
-        {
-            candidates.Add(registered);
-        }
-
         var parent = Directory.GetParent(ffxiPath)?.FullName;
         if (parent is not null)
         {
             candidates.Add(Path.Combine(parent, "PlayOnlineViewer"));
         }
 
+        candidates.AddRange(PlayOnlineRegistry.ReadAll().Select(e => e.Entries.ViewerPath).OfType<string>());
+
         return candidates
             .Select(c => c.TrimEnd('\\', '/'))
-            .FirstOrDefault(c => File.Exists(Path.Combine(c, "viewer", "com", "polcore.dll")));
+            .FirstOrDefault(c => PlayOnlineRegistry.CoreFiles.Any(core => File.Exists(Path.Combine(c, core))));
     }
 }
 
@@ -101,9 +110,12 @@ public static class FfxiLocator
     {
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        if (PlayOnlineRegistry.Read() is { FfxiPath: { } registered } && seen.Add(registered.TrimEnd('\\')))
+        foreach (var (_, entries) in PlayOnlineRegistry.ReadAll())
         {
-            yield return registered.TrimEnd('\\');
+            if (entries.FfxiPath is { } registered && seen.Add(registered.TrimEnd('\\')))
+            {
+                yield return registered.TrimEnd('\\');
+            }
         }
 
         var programFilesX86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);

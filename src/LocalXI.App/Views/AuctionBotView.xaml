@@ -1,0 +1,72 @@
+<UserControl x:Class="LocalXI.App.Views.AuctionBotView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Padding="0,10,0,0">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="Save" Command="{Binding SaveCommand}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Status}" Style="{StaticResource Hint}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,16,0" />
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="Auction House Bot" Style="{StaticResource PageTitle}" />
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <CheckBox Content="Turn on the auction house bot" IsChecked="{Binding Enabled}" IsEnabled="{Binding RunsLocalServer}" FontWeight="SemiBold" />
+                        <TextBlock Style="{StaticResource Hint}" Margin="28,4,0,0" TextWrapping="Wrap"
+                                   Text="A world with only you or a few friends has an empty auction house. The bot fills it: it keeps items for sale and buys what you put up, paying through your delivery box like a real buyer. It runs while your server does, and saving here applies straight away. Turning it off takes its unsold items off the auction house." />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" IsEnabled="{Binding Enabled}">
+                    <StackPanel>
+                        <TextBlock Text="Selling" Style="{StaticResource SectionTitle}" />
+                        <CheckBox Content="Keep items for sale" IsChecked="{Binding SellItems}" Margin="0,0,0,8" />
+                        <WrapPanel IsEnabled="{Binding SellItems}">
+                            <StackPanel Margin="0,0,16,8">
+                                <TextBlock Text="How many of each item" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+                                <ComboBox ItemsSource="{Binding StockCounts}" SelectedItem="{Binding SelectedStock}" DisplayMemberPath="Label" Width="180" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,16,8">
+                                <TextBlock Text="Prices" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+                                <ComboBox ItemsSource="{Binding PricePercents}" SelectedItem="{Binding SelectedPrice}" DisplayMemberPath="Label" Width="180" />
+                            </StackPanel>
+                        </WrapPanel>
+                        <TextBlock Text="What it sells" Style="{StaticResource Hint}" Margin="0,4,0,4" />
+                        <ItemsControl ItemsSource="{Binding Categories}" IsEnabled="{Binding SellItems}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Content="{Binding Name}" IsChecked="{Binding Enabled}" Width="330" Margin="0,2" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Text="Normal prices are four times what an NPC pays for an item (1,000 gil for items NPCs won't buy); a stack costs 90% of its singles. Items that can't go on the auction house, or that are exclusive (Ex), are never listed. Each listing counts singles and, for items that stack, full stacks too." />
+
+                        <TextBlock Text="Buying" Style="{StaticResource SectionTitle}" Margin="0,18,0,6" />
+                        <CheckBox Content="Buy what players put up for sale" IsChecked="{Binding BuyFromPlayers}" Margin="0,0,0,8" />
+                        <StackPanel IsEnabled="{Binding BuyFromPlayers}" HorizontalAlignment="Left">
+                            <TextBlock Text="When" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding BuyDelays}" SelectedItem="{Binding SelectedBuyDelay}" DisplayMemberPath="Label" Width="180" HorizontalAlignment="Left" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Text="The bot pays what you ask, as long as it's no more than its own price for the item, so pricing everything at a million gil won't work. The gil arrives in your delivery box." />
+
+                        <TextBlock Text="Timing" Style="{StaticResource SectionTitle}" Margin="0,18,0,6" />
+                        <ComboBox ItemsSource="{Binding Intervals}" SelectedItem="{Binding SelectedInterval}" DisplayMemberPath="Label" Width="180" HorizontalAlignment="Left" />
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" TextWrapping="Wrap"
+                                   Text="How often the bot restocks what's been bought and checks for new listings." />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

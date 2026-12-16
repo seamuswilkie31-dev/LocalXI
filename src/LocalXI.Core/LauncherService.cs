@@ -20,6 +20,7 @@ public sealed class LauncherService : IAsyncDisposable
     private ServerPackage? _package;
     private GameCatalog? _catalog;
     private bool _backedUpForEdits;
+    private CancellationTokenSource? _auctionBot;
 
     public LauncherService(AppPaths paths)
     {
@@ -319,7 +320,7 @@ public sealed class LauncherService : IAsyncDisposable
             throw new InvalidOperationException("PlayOnline Viewer was not found next to the game, so the registry can't be repaired automatically.");
         }
 
-        if (!await Elevation.RunAsync(Elevation.RepairRegistry, install.FfxiPath, install.PlayOnlineViewerPath))
+        if (!await Elevation.RunAsync(Elevation.RepairRegistry, install.FfxiPath, install.PlayOnlineViewerPath, install.Region.ToString()))
         {
             throw new OperationCanceledException("Registry repair was cancelled at the Windows permission prompt.");
         }
@@ -345,11 +346,15 @@ public sealed class LauncherService : IAsyncDisposable
         progress?.Report("Starting the database...");
         await MariaDb.StartAsync(Database, cancellationToken);
 
+        // Low memory mode loads zones on demand even in classic, giving up the classic rules kept in zone scripts.
+        var lazy = (Config.Server.LazyZones && EraPresets.AllowsLazyZones(Config.Server.Era)) || Config.Server.LowMemory;
+
         // Only manage the module list and settings files in the downloaded server; a developer's own build keeps theirs.
         if (string.IsNullOrWhiteSpace(Config.Server.OverrideDirectory))
         {
             LocalXiModule.Write(ServerDirectory);
-            SeasonalEvents.WriteModule(ServerDirectory, Config.Server.Events);
+            SeasonalEvents.WriteModule(ServerDirectory, Config.Server.Events, lazy);
+            WorldRulesModule.WriteModule(ServerDirectory, Config.Server.Rules);
             await LocalXiModule.AddDualWieldTraitsAsync(Database, cancellationToken);
             EraPresets.WriteModuleList(ServerDirectory);
             foreach (var problem in ServerSettingsFiles.Apply(ServerDirectory, Config.Server))
@@ -364,12 +369,86 @@ public sealed class LauncherService : IAsyncDisposable
             era[key] = value;
         }
 
-        // Low memory mode loads zones on demand even in classic, giving up the classic rules kept in zone scripts.
-        var lazy = (Config.Server.LazyZones && EraPresets.AllowsLazyZones(Config.Server.Era)) || Config.Server.LowMemory;
         var options = Config.Mode == PlayMode.Host
             ? new ServerStartOptions(CheckHostAddress(), LocalOnly: false, lazy, Config.Server.AllowOlderClients, era)
             : new ServerStartOptions("127.0.0.1", LocalOnly: true, lazy, Config.Server.AllowOlderClients, era);
         await Server.StartAsync(options, progress, cancellationToken);
+        RestartAuctionBot();
+    }
+
+    /// <summary>Whether the auction house bot is running its rounds now.</summary>
+    public bool AuctionBotRunning => _auctionBot is { IsCancellationRequested: false };
+
+    /// <summary>
+    /// (Re)starts the auction house bot's rounds if it's enabled and the server is up, or stops them; when it's turned
+    /// off its unsold listings come off the auction house.
+    /// </summary>
+    public void RestartAuctionBot()
+    {
+        _auctionBot?.Cancel();
+        _auctionBot = null;
+        if (!Config.RunsLocalServer || _server is not { IsRunning: true })
+        {
+            return;
+        }
+
+        var settings = Config.Server.AuctionBot;
+        var database = Database;
+        if (!settings.Enabled)
+        {
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    var removed = await AuctionHouseBot.RemoveListingsAsync(database);
+                    if (removed > 0)
+                    {
+                        Logs.Add("launcher", $"Auction house bot off: took its {removed} unsold listings off the auction house.");
+                    }
+                }
+                catch (Exception e)
+                {
+                    Logs.Add("launcher", "The auction house bot's listings couldn't be removed: " + e.Message);
+                }
+            });
+            return;
+        }
+
+        var stop = new CancellationTokenSource();
+        _auctionBot = stop;
+        _ = Task.Run(async () =>
+        {
+            var interval = TimeSpan.FromMinutes(Math.Clamp(settings.IntervalMinutes, 1, 1440));
+            while (!stop.IsCancellationRequested)
+            {
+                try
+                {
+                    var (listed, bought) = await AuctionHouseBot.RunOnceAsync(database, settings, stop.Token);
+                    if (listed > 0 || bought > 0)
+                    {
+                        Logs.Add("launcher", $"Auction house bot: listed {listed} items, bought {bought} from players.");
+                    }
+
+                    await Task.Delay(interval, stop.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    break;
+                }
+                catch (Exception e)
+                {
+                    Logs.Add("launcher", "Auction house bot round failed: " + e.Message);
+                    try
+                    {
+                        await Task.Delay(interval, stop.Token);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        break;
+                    }
+                }
+            }
+        });
     }
 
     public async Task PlayAsync(IProgress<string>? progress, CancellationToken cancellationToken)
@@ -389,16 +468,23 @@ public sealed class LauncherService : IAsyncDisposable
             await StartServerAsync(progress, cancellationToken);
         }
 
+        // The PlayOnline edition (North American, European or Japanese) tells xiloader which core DLL and registry key to use.
+        var region = string.IsNullOrWhiteSpace(Config.FfxiPath) ? PlayOnlineRegion.US : FfxiInstallation.Inspect(Config.FfxiPath).Region;
+        if (region != PlayOnlineRegion.US)
+        {
+            Logs.Add("launcher", $"PlayOnline: {FfxiInstallation.RegionName(region)} edition (xiloader --lang {region}).");
+        }
+
         if (Config.UseAshita)
         {
             await InstallMissingAddonsAsync(progress, cancellationToken);
             var pivot = Addons.PrepareForLaunch(Config.Addons, message => Logs.Add("launcher", message));
-            Game.WriteBootConfig(GameServerAddress, Config.Account, Config.Window, Config.Gamepad, pivot);
+            Game.WriteBootConfig(GameServerAddress, Config.Account, Config.Window, Config.Gamepad, pivot, region);
         }
 
         progress?.Report(OperatingSystemInfo.IsWine ? "Launching the game..." : "Launching the game - Windows will ask for permission...");
 
-        Game.Launch(Config.UseAshita, GameServerAddress, Config.Account);
+        Game.Launch(Config.UseAshita, GameServerAddress, Config.Account, region);
     }
 
     /// <summary>
@@ -407,7 +493,7 @@ public sealed class LauncherService : IAsyncDisposable
     /// </summary>
     private async Task InstallMissingAddonsAsync(IProgress<string>? progress, CancellationToken cancellationToken)
     {
-        var wanted = Config.Addons.Enabled.Select(AddonManager.Find).OfType<AddonInfo>().ToList();
+        var wanted = AddonManager.Resolve(Config.Addons).ToList();
         if (Config.Addons.PivotEnabled)
         {
             wanted.Add(AddonManager.Pivot);
@@ -541,6 +627,8 @@ public sealed class LauncherService : IAsyncDisposable
 
     public async Task StopServerAsync(IProgress<string>? progress, bool backup = true)
     {
+        _auctionBot?.Cancel();
+        _auctionBot = null;
         if (_server is { } server)
         {
             await server.StopAsync(progress);

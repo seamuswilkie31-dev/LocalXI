@@ -109,7 +109,7 @@ The **Modifiers** page edits the characters on your own world, one character at 
 | Magic | Learn every White Magic, Black Magic, Blue Magic, Ninjutsu, song, summon and Geomancy spell (pick which), and every trust |
 | GM | Make the character a GM (level 0–5) to use LandSandBoat's `!` chat commands, switch GM mode or the New Adventurer "?" icon, and add the Judge's outfit |
 
-The same page sets the **EXP rate** (×1 to ×3) and **weapon skill damage** (×1 to ×3). They apply to the whole
+The same page sets the **EXP rate** (×1 to ×10) and **weapon skill damage** (×1 to ×3). They apply to the whole
 world, because LandSandBoat has one setting for everyone.
 
 Changes are saved straight into the database, so the server has to be stopped while you make them (the page
@@ -124,16 +124,21 @@ The **Addons** page picks the Ashita addons and plugins that load with your game
 and works on your PC only; the server and your friends' games aren't affected.
 
 - **Comes with Ashita:** Aspect, BluCheck, BluMon, BluSets, CFHBlock, Checker, CleanCS, Craftmon, Debuff,
-  Distance, DrawDistance (pick how far to draw, 1 to 20), Equipmon, FPS, Freemem, InstantChat, Mapdot, Minimap,
-  Minimapmon, NoName (hides your own name), Sexchange, Thirdparty, Timestamp and TParty.
+  Distance, Equipmon, FPS, Freemem, InstantChat, Mapdot, Minimap, Minimapmon, NoName (hides your own name),
+  Sexchange, Thirdparty, Timestamp and TParty. Draw distance (1 to 20) and **Always run at 60 frames a second**
+  are on **Settings → Display**.
 - **Downloaded from the author's GitHub page**, at the newest version, when you tick one and press **Save
   addons**: AMANTracker, CrystalBuff, EasyTH, FancyChat, FancyCompass, FancyTrusts, FindAll, MobDB, Nameplate,
-  NoLock, Shorthand, Skillchains (Chains), Statustimers, tHotBar, XICamera, XIUI, XIVBar, XivParty and Zonename.
+  NoLock, Shorthand, Skillchains (Chains), Statustimers, tHotBar, XICamera, XIUI, xiv1ui (a FINAL FANTASY XIV 1.0
+  style interface; brings Nameplate along), XIVBar, XivParty and Zonename.
   **Check for updates** fetches newer versions; tick **Keep this version** on any you'd rather leave as they are.
   These are other people's work, run inside your game; each has a **Page** button to its source. Plugins are
   checked when they download, so one built for an older Ashita is refused instead of failing in game.
+- **Your own addons:** **Open addons folder** (`%LOCALAPPDATA%\LocalXI\Custom Addons`), drop in an Ashita v4
+  addon folder or plugin `.dll`, press **Refresh** and tick it. LocalXI checks each one and says why it can't load
+  one made for Windower or Ashita v3.
 - Some often-requested addons only exist for Windower or the old Ashita v3 (FFXI Hotbar, EnemyBar2, InfoHUD,
-  EquipViewer, FFXIDB's Minimap). The Addons page lists them with what to use instead.
+  EquipViewer, FFXIDB's Minimap, WatchExp). The Addons page lists them with what to use instead.
 
 **Texture packs** (such as AshenbubsHD or XI-View) load through [XIPivot](https://github.com/HealsCodes/XIPivot),
 which lays them over the game's files without changing them. Tick **Use texture packs**, press **Open texture
@@ -155,9 +160,31 @@ Controller), which makes them act like an Xbox controller.
 **Settings → Server** also sets, for everyone on your world, the next time the server starts:
 
 - **Server name** (up to 15 letters) and a **welcome message** shown in chat after logging in
-- **Movement speed**, from normal up to twice as fast (speed gear and Flee still add to it)
+- **Movement speed**, from normal up to three times as fast (speed gear and Flee still add to it)
 - **Sub job level**: half the main job's level as normal, two thirds, or the same as the main job (75/75, 99/99)
 - **Low memory mode**, for PCs with 8 GB or less (see [What you need](#what-you-need))
+
+**World rules**, on the same card, are made for playing alone or with a few friends:
+
+- **Notorious monsters**: how often a placeholder pops its notorious monster (up to always) and the cooldown
+  between pops (down to none)
+- **Monster respawn time**, from normal down to 10%
+- **Treasure**: casket chance, the wait before other coffers and chests hold loot again, and a Treasure Hunter
+  bonus for every character
+- **Skill-ups**: combat and magic, and crafting, each up to ×5; **item drop rate** up to ×5
+- **Gil**: from quests and from monsters, each up to ×5
+- **Guild shops** that restock fully every game day, or never run out
+- **Regional vendors** that sell whoever holds their region in Conquest
+- **Easier Full Speed Ahead!**, the raptor ride for Mapitoto's chocobo license: twice the time, half the tiring
+
+The EXP rate on the Modifiers page now goes up to ×10.
+
+## Auction House Bot
+
+A small world has an empty auction house. The **AH Bot** page turns on LocalXI's own bot, which keeps items for
+sale (pick the categories, how many of each and the price level) and buys what players put up, at up to its own
+price, paying through the delivery box. It runs while your server does; saving applies straight away, and turning
+it off takes its unsold items down.
 
 **Settings → Updates** can keep your current server, or your current Ashita and xiloader, when a newer LocalXI
 ships newer ones. LocalXI never updates anything on its own otherwise, and addons only update when you ask.
@@ -167,6 +194,11 @@ ships newer ones. LocalXI never updates anything on its own otherwise, and addon
 **Settings → Server → Seasonal events** runs LandSandBoat's seasonal events on their usual dates, all year, or not
 at all: the **Harvest Festival** (October 20 to November 1), the **Starlight Celebration** (December) and the
 **Egg Hunt Egg-stravaganza** (April 6 to 17). Changes apply the next time the server starts.
+
+What each looks like in LandSandBoat: the Starlight Celebration decorates the three nations' cities and adds its
+event NPCs; the Harvest Festival only dresses some city NPCs in Halloween costumes and turns on trading treats to
+them, so it is easy to miss. With zones loaded on demand (modern era, or low memory mode), a city's Starlight
+decorations appear the first time someone enters it.
 
 ## Linux and Steam Deck
 

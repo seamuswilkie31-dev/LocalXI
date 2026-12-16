@@ -18,7 +18,8 @@ public sealed class GameLauncher(AppPaths paths)
     public bool IsGameRunning => CountGameProcesses() > 0;
 
     /// <param name="loadPivot">Load XIPivot, the PlayOnline plugin behind texture packs (see <see cref="AddonManager"/>).</param>
-    public void WriteBootConfig(string serverAddress, AccountSettings account, GameWindowSettings window, GamepadSettings gamepad, bool loadPivot)
+    public void WriteBootConfig(string serverAddress, AccountSettings account, GameWindowSettings window, GamepadSettings gamepad, bool loadPivot,
+        PlayOnlineRegion region = PlayOnlineRegion.US)
     {
         var bootDir = Path.GetDirectoryName(BootConfigPath)!;
         Directory.CreateDirectory(bootDir);
@@ -31,7 +32,7 @@ public sealed class GameLauncher(AppPaths paths)
         ini.Set("ashita.launcher", "name", "LocalXI");
 
         ini.Set("ashita.boot", "file", @".\\bootloader\\xiloader.exe");
-        ini.Set("ashita.boot", "command", XiloaderCommand(serverAddress, account));
+        ini.Set("ashita.boot", "command", XiloaderCommand(serverAddress, account, region));
         ini.Set("ashita.boot", "gamemodule", "ffximain.dll");
         ini.Set("ashita.boot", "script", AddonManager.ScriptName);
         ini.Set("ashita.boot", "args", "");
@@ -67,8 +68,13 @@ public sealed class GameLauncher(AppPaths paths)
         ini.Set("ashita.input", "gamepad.disableenumeration", managed && !gamepad.Enabled ? "1" : "0");
     }
 
-    internal static string XiloaderCommand(string serverAddress, AccountSettings account) =>
-        $"--server {serverAddress} --user {account.Username} --pass {account.Password} --hide";
+    /// <summary>
+    /// xiloader's arguments. --lang picks the PlayOnline edition (its registry key and core DLL: polcoreeu.dll for
+    /// Europe); North American is xiloader's own default, so it's left out then.
+    /// </summary>
+    internal static string XiloaderCommand(string serverAddress, AccountSettings account, PlayOnlineRegion region = PlayOnlineRegion.US) =>
+        $"--server {serverAddress} --user {account.Username} --pass {account.Password} --hide" +
+        (region == PlayOnlineRegion.US ? "" : $" --lang {region}");
 
     public string Xiloader => Path.Combine(paths.AshitaDir, "bootloader", "xiloader.exe");
 
@@ -76,7 +82,7 @@ public sealed class GameLauncher(AppPaths paths)
     /// Starts the game. Normally through Ashita (call <see cref="WriteBootConfig"/> first); without it, xiloader
     /// starts the game on its own, which keeps the game playable when a Square Enix update has broken Ashita.
     /// </summary>
-    public void Launch(bool useAshita, string serverAddress, AccountSettings account)
+    public void Launch(bool useAshita, string serverAddress, AccountSettings account, PlayOnlineRegion region = PlayOnlineRegion.US)
     {
         var program = useAshita ? AshitaCli : Xiloader;
         if (!File.Exists(program))
@@ -91,7 +97,7 @@ public sealed class GameLauncher(AppPaths paths)
         {
             WorkingDirectory = Path.GetDirectoryName(program)!,
             UseShellExecute = true,
-            Arguments = useAshita ? BootConfigName : XiloaderCommand(serverAddress, account),
+            Arguments = useAshita ? BootConfigName : XiloaderCommand(serverAddress, account, region),
         };
         if (!useAshita)
         {

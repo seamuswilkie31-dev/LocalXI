@@ -68,7 +68,8 @@ public static class Elevation
             switch (args[2])
             {
                 case RepairRegistry:
-                    PlayOnlineRegistry.Write(args[3], args[4]);
+                    PlayOnlineRegistry.Write(args[3], args[4],
+                        args.Count > 5 && Enum.TryParse<PlayOnlineRegion>(args[5], out var region) ? region : PlayOnlineRegion.US);
                     break;
                 case AddFirewallRules:
                     await FirewallRules.InstallAsync(args[3]);

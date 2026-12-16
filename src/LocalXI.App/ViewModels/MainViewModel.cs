@@ -21,6 +21,8 @@ public sealed partial class MainViewModel : ObservableObject
         Addons = new AddonsViewModel(this);
         Network = new NetworkViewModel(this);
         Settings = new SettingsViewModel(this);
+        AuctionBot = new AuctionBotViewModel(this);
+        Credits = new CreditsViewModel(this);
 
         CurrentPageName = "Play";
         RefreshModeSummary();
@@ -37,6 +39,8 @@ public sealed partial class MainViewModel : ObservableObject
     public AddonsViewModel Addons { get; }
     public NetworkViewModel Network { get; }
     public SettingsViewModel Settings { get; }
+    public AuctionBotViewModel AuctionBot { get; }
+    public CreditsViewModel Credits { get; }
     public LogsViewModel Logs { get; }
 
     [ObservableProperty]
@@ -67,6 +71,8 @@ public sealed partial class MainViewModel : ObservableObject
             "Addons" => Addons,
             "Network" => Network,
             "Settings" => Settings,
+            "AuctionBot" => AuctionBot,
+            "Credits" => Credits,
             "Logs" => Logs,
             _ => Play,
         };

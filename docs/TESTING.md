@@ -1,5 +1,26 @@
 # Testing status
 
+## 0.3.0 Pre-Release Build 1 (December 2026, Windows 10 22H2)
+
+- **Playtest on the current client** (30261204_0, newer than the server's expected 30261006_0, allowed with a
+  logged warning): a new character created, logged in to Port Windurst, zoned 240 → 238 → 239 with no map errors,
+  Starlight decorations seen, logout and the automatic backup worked, and the server stopped cleanly.
+- **Unit tests** (`dotnet test`, 169 tests), adding: xiv1ui bringing Nameplate along, draw distance and 60 fps
+  loading from the Settings page, moving the old DrawDistance tick off the addon list, every world rule's module
+  override, the coffer wait and the multipliers in `settings/main.lua` and `settings/map.lua`, the auction house
+  bot's categories, xiloader's `--lang` and each PlayOnline edition's registry key, and the Starlight decorations
+  for zones loaded on demand.
+- **In the real server** (the playtest world): with every world rule changed, `localxi_world_rules` loaded with no
+  "Override not applied" errors, both settings files were written and the coffer variables applied; set back to
+  normal, the module and both files were removed. With low memory mode, the seasonal module loaded cleanly.
+- **Auction house bot against the real database**: the first round listed 27,608 singles and stacks across every
+  category, a second round listed nothing more, prices came out as planned (a copper ore 12 gil, a stack 130), and
+  turning it off removed exactly its listings.
+- **Still to check in game**: Dual Wield (tick it on the Modifiers page while offline, equip two one-handed
+  weapons), xiv1ui, a custom addon, 60 fps and draw distance from the Settings page, buying from and selling to
+  the bot, a guild shop that never runs out, a regional vendor, Treasure Hunter, and an EU or JP PlayOnline install
+  (none here to test with).
+
 ## Verified (October 2026, Windows 10 22H2)
 
 - **Unit tests** (`dotnet test`, 149 tests): controller button layouts, the seasonal events module, craft ranks,

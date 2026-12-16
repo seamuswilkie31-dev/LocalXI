@@ -5,16 +5,39 @@ namespace LocalXI.Core.Game;
 public sealed record PlayOnlineRegistryEntries(string? FfxiPath, string? ViewerPath);
 
 /// <summary>
+/// Which edition of PlayOnline is installed. Each has its own registry key and its own PlayOnline core: the North
+/// American (US) and Japanese ones use viewer\com\polcore.dll, the European one polcoreeu.dll. xiloader is told which
+/// with --lang.
+/// </summary>
+public enum PlayOnlineRegion
+{
+    US,
+    EU,
+    JP,
+}
+
+/// <summary>
 /// How Windows finds the game. xiloader creates PlayOnline (polcore.dll) and the game (FFXi.dll, which loads
 /// FFXiMain.dll) as COM objects, so Windows looks their DLLs up in the class registrations under
 /// HKLM\SOFTWARE\Classes\CLSID (32-bit view). xiloader then hands PlayOnline the folder in
-/// HKLM\SOFTWARE\PlayOnlineUS\InstallFolder "1000" (PlayOnline Viewer), and the game reads its data from "0001"
+/// HKLM\SOFTWARE\PlayOnlineUS (PlayOnlineEU, or PlayOnline for Japan)\InstallFolder "1000" (PlayOnline Viewer), and the game reads its data from "0001"
 /// (FINAL FANTASY XI). The official installer writes all of these; a folder copied from another PC has none of
 /// them, which is the most common reason the game refuses to start.
 /// </summary>
 public static class PlayOnlineRegistry
 {
-    private const string InstallFolderKey = @"SOFTWARE\PlayOnlineUS\InstallFolder";
+    /// <summary>The PlayOnline registry key of each edition, as xiloader reads it.</summary>
+    public static string KeyName(PlayOnlineRegion region) => region switch
+    {
+        PlayOnlineRegion.JP => @"SOFTWARE\PlayOnline",
+        PlayOnlineRegion.EU => @"SOFTWARE\PlayOnlineEU",
+        _ => @"SOFTWARE\PlayOnlineUS",
+    };
+
+    private static string InstallFolderKey(PlayOnlineRegion region) => KeyName(region) + @"\InstallFolder";
+
+    /// <summary>The PlayOnline core file names any edition may use (polcorejp.dll is a renamed Japanese one).</summary>
+    public static readonly string[] CoreFiles = [@"viewer\com\polcore.dll", @"viewer\com\polcoreeu.dll", @"viewer\com\polcorejp.dll"];
 
     // Machine-wide classes only: COM ignores per-user registrations in elevated processes, and the game runs elevated.
     private const string ClassesKey = @"SOFTWARE\Classes";
@@ -25,7 +48,7 @@ public static class PlayOnlineRegistry
 
     private enum Folder { Game, Viewer }
 
-    private sealed record ComClass(string Clsid, string Name, Folder Folder, string File, string? ThreadingModel = null, string? ProgId = null, string? TypeLib = null);
+    private sealed record ComClass(string Clsid, string Name, Folder Folder, string File, string? ThreadingModel = null, string? ProgId = null, string? TypeLib = null, PlayOnlineRegion? Region = null);
 
     /// <summary>
     /// The classes the official US installer registers for files in the two folders, as read from a working
@@ -38,7 +61,11 @@ public static class PlayOnlineRegistry
         new("{0DF0E951-D03C-4A94-90EF-40AE60668F5F}", "FxFileManager Class", Folder.Game, "FFXi.dll", null, "FFXi.FxFileManager", "{989D7900-6236-11D4-80E9-00105A81E890}"),
         new("{1027DC46-750D-4B1F-8834-1D25B8BEBAB8}", "GameMain Class", Folder.Game, "FFXiMain.dll", null, "FFXiMain.GameMain", "{4CFFC456-9368-4CA4-9435-B65E7A5674ED}"),
         new("{E636B693-A5A7-4161-9F02-D769178DE989}", "FFXiVersion Class", Folder.Game, "FFXiVersions.dll", null, "FFXiVersions.FFXiVersion", "{75AA93EE-48B1-4A54-B570-6E717178C49F}"),
-        new("{3501F5DD-7894-42DF-866A-A2B6527D8049}", "POLCoreCom Class", Folder.Viewer, @"viewer\com\polcore.dll", "Apartment", "POLCore.POLCoreCom", "{3B0B8E16-C984-4792-ADD7-C23C75127DFD}"),
+        // Each edition's PlayOnline core has its own class (xiloader's CLSID_POLCoreCom table, by --lang).
+        new("{3501F5DD-7894-42DF-866A-A2B6527D8049}", "POLCoreCom Class", Folder.Viewer, @"viewer\com\polcore.dll", "Apartment", "POLCore.POLCoreCom", "{3B0B8E16-C984-4792-ADD7-C23C75127DFD}", PlayOnlineRegion.US),
+        new("{E5966FB3-C97B-42EB-84BF-37F95EE54A9F}", "POLCoreCom Class", Folder.Viewer, @"viewer\com\polcoreeu.dll", "Apartment", Region: PlayOnlineRegion.EU),
+        new("{07974581-0DF6-4EF0-BD05-604B3ADA9BE9}", "POLCoreCom Class", Folder.Viewer, @"viewer\com\polcore.dll", "Apartment", Region: PlayOnlineRegion.JP),
+        new("{07974581-0DF6-4EF0-BD05-604B3ADA9BE9}", "POLCoreCom Class", Folder.Viewer, @"viewer\com\polcorejp.dll", "Apartment", Region: PlayOnlineRegion.JP),
         new("{40555AAE-53AD-4ABC-AE65-8441755E7D69}", "PolAppCom Class", Folder.Viewer, @"viewer\com\app.dll", "Apartment", "App.PolAppCom", "{31F10EC9-53B2-40C6-84F1-CD703E05AA93}"),
         new("{62021866-976B-49A3-A18B-7A44869008A2}", "PolContentsCom Class", Folder.Viewer, @"viewer\contents\PolContents.dll", "Apartment", "PolContents.PolContentsCom", "{E08373D9-A0A9-480F-AC57-403BFE1044AD}"),
         new("{3FC1EF9A-F346-413C-BB47-ED6F9A4BD52F}", "PolContentsCom Class", Folder.Viewer, @"viewer\contents\polcontentsINT.dll", "Apartment", "PolContents.PolContentsCom", "{945A80FB-5FE3-4FAA-8C31-43685D70C9C1}"),
@@ -46,17 +73,57 @@ public static class PlayOnlineRegistry
         new("{52031487-AE6C-450E-91FD-87E5112C0FEE}", "PlayOnline Movie File Source", Folder.Viewer, @"viewer\ax\polmvfINT.dll", "Both"),
     ];
 
-    public static PlayOnlineRegistryEntries? Read()
+    public static PlayOnlineRegistryEntries? Read(PlayOnlineRegion region = PlayOnlineRegion.US)
     {
         using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32);
-        using var key = hklm.OpenSubKey(InstallFolderKey);
+        using var key = hklm.OpenSubKey(InstallFolderKey(region));
         return key is null ? null : new PlayOnlineRegistryEntries(key.GetValue("0001") as string, key.GetValue("1000") as string);
+    }
+
+    /// <summary>The install folders of every edition that has registry entries, North American first.</summary>
+    public static IEnumerable<(PlayOnlineRegion Region, PlayOnlineRegistryEntries Entries)> ReadAll()
+    {
+        foreach (var region in new[] { PlayOnlineRegion.US, PlayOnlineRegion.EU, PlayOnlineRegion.JP })
+        {
+            if (Read(region) is { } entries)
+            {
+                yield return (region, entries);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Works out the edition of a PlayOnline Viewer folder: by its core file when that settles it (only the European
+    /// one has polcoreeu.dll), otherwise by which edition's registry key points at the folder; North American if none.
+    /// </summary>
+    public static PlayOnlineRegion DetectRegion(string viewerPath)
+    {
+        var hasPolcore = File.Exists(Path.Combine(viewerPath, @"viewer\com\polcore.dll"));
+        if (!hasPolcore && File.Exists(Path.Combine(viewerPath, @"viewer\com\polcoreeu.dll")))
+        {
+            return PlayOnlineRegion.EU;
+        }
+
+        if (!hasPolcore && File.Exists(Path.Combine(viewerPath, @"viewer\com\polcorejp.dll")))
+        {
+            return PlayOnlineRegion.JP;
+        }
+
+        foreach (var (region, entries) in ReadAll())
+        {
+            if (SamePath(entries.ViewerPath, viewerPath))
+            {
+                return region;
+            }
+        }
+
+        return PlayOnlineRegion.US;
     }
 
     /// <summary>True when both install folders and every class with a DLL in them point at this install.</summary>
     public static bool Matches(FfxiInstallation install)
     {
-        var entries = Read();
+        var entries = Read(install.Region);
         if (entries is null || !SamePath(entries.FfxiPath, install.FfxiPath))
         {
             return false;
@@ -74,17 +141,17 @@ public static class PlayOnlineRegistry
 
         using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32);
         using var classes = hklm.OpenSubKey(ClassesKey);
-        return classes is not null && ComClassesMatch(classes, install.FfxiPath, install.PlayOnlineViewerPath);
+        return classes is not null && ComClassesMatch(classes, install.FfxiPath, install.PlayOnlineViewerPath, install.Region);
     }
 
     /// <summary>
     /// Writes the install folders and the class registrations. Requires administrator rights, so the launcher runs
     /// this in an elevated copy of itself.
     /// </summary>
-    public static void Write(string ffxiPath, string viewerPath)
+    public static void Write(string ffxiPath, string viewerPath, PlayOnlineRegion region = PlayOnlineRegion.US)
     {
         using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32);
-        using (var key = hklm.CreateSubKey(InstallFolderKey, writable: true))
+        using (var key = hklm.CreateSubKey(InstallFolderKey(region), writable: true))
         {
             // The official installer stores the game folder with a trailing backslash; keep that shape.
             key.SetValue("0001", ffxiPath.TrimEnd('\\') + "\\", RegistryValueKind.String);
@@ -92,20 +159,20 @@ public static class PlayOnlineRegistry
         }
 
         using var classes = hklm.CreateSubKey(ClassesKey, writable: true);
-        WriteComClasses(classes, ffxiPath, viewerPath);
+        WriteComClasses(classes, ffxiPath, viewerPath, region);
     }
 
-    internal static bool ComClassesMatch(RegistryKey classes, string ffxiPath, string viewerPath) =>
-        ExpectedComClasses(ffxiPath, viewerPath).All(e => SamePath(RegisteredPath(classes, e.Class.Clsid), e.Path));
+    internal static bool ComClassesMatch(RegistryKey classes, string ffxiPath, string viewerPath, PlayOnlineRegion region = PlayOnlineRegion.US) =>
+        ExpectedComClasses(ffxiPath, viewerPath, region).All(e => SamePath(RegisteredPath(classes, e.Class.Clsid), e.Path));
 
     /// <summary>
     /// Registers each class whose DLL is in the folders, as the official installer does, skipping classes already
     /// registered there so a working install is left alone. Returns how many were written.
     /// </summary>
-    internal static int WriteComClasses(RegistryKey classes, string ffxiPath, string viewerPath)
+    internal static int WriteComClasses(RegistryKey classes, string ffxiPath, string viewerPath, PlayOnlineRegion region = PlayOnlineRegion.US)
     {
         var written = 0;
-        foreach (var (comClass, path) in ExpectedComClasses(ffxiPath, viewerPath))
+        foreach (var (comClass, path) in ExpectedComClasses(ffxiPath, viewerPath, region))
         {
             if (SamePath(RegisteredPath(classes, comClass.Clsid), path))
             {
@@ -141,10 +208,14 @@ public static class PlayOnlineRegistry
         return written;
     }
 
-    private static IEnumerable<(ComClass Class, string Path)> ExpectedComClasses(string ffxiPath, string viewerPath) =>
+    // Only the installed edition's PlayOnline core class; a class listed twice (two possible file names) takes the
+    // first file that exists.
+    private static IEnumerable<(ComClass Class, string Path)> ExpectedComClasses(string ffxiPath, string viewerPath, PlayOnlineRegion region) =>
         ComClasses
+            .Where(c => c.Region is null || c.Region == region)
             .Select(c => (Class: c, Path: Path.Combine(c.Folder == Folder.Game ? ffxiPath : viewerPath, c.File)))
-            .Where(e => File.Exists(e.Path));
+            .Where(e => File.Exists(e.Path))
+            .DistinctBy(e => e.Class.Clsid);
 
     private static string? RegisteredPath(RegistryKey classes, string clsid)
     {
@@ -152,13 +223,13 @@ public static class PlayOnlineRegistry
         return (server?.GetValue("") as string)?.Trim().Trim('"');
     }
 
-    private static void SetDefault(RegistryKey parent, string subKey, string value)
+    private static void SetDefault(Microsoft.Win32.RegistryKey parent, string subKey, string value)
     {
         using var key = parent.CreateSubKey(subKey, writable: true);
         key.SetValue("", value);
     }
 
-    private static bool SamePath(string? a, string? b) =>
+    internal static bool SamePath(string? a, string? b) =>
         a is not null && b is not null &&
         string.Equals(Path.GetFullPath(a.Trim()).TrimEnd('\\'), Path.GetFullPath(b.Trim()).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
 }

@@ -20,10 +20,14 @@ public enum AddonOrigin
 
     /// <summary>A folder in the author's GitHub repository (no releases), at its newest commit.</summary>
     GitHubFolder,
+
+    /// <summary>Put in the Custom Addons folder by the player.</summary>
+    Custom,
 }
 
 /// <param name="LoadName">The name Ashita loads it by (its folder or .dll), when that differs from the id.</param>
 /// <param name="AssetPattern">For releases with several zips: a pattern that picks the Ashita v4 one.</param>
+/// <param name="Requires">Ids of other listed addons or plugins it needs, loaded along with it.</param>
 public sealed record AddonInfo(
     string Id,
     string Name,
@@ -33,7 +37,8 @@ public sealed record AddonInfo(
     string? Repository = null,
     string? AssetPattern = null,
     string? Folder = null,
-    string? LoadName = null)
+    string? LoadName = null,
+    IReadOnlyList<string>? Requires = null)
 {
     public string Load => LoadName ?? Id;
 
@@ -42,6 +47,13 @@ public sealed record AddonInfo(
     public string Source => Origin == AddonOrigin.Bundled ? "Comes with Ashita" : $"github.com/{Repository}";
 
     public string LoadCommand => Kind == AddonKind.Plugin ? $"/load {Load}" : $"/addon load {Load}";
+}
+
+/// <summary>An addon or plugin in the Custom Addons folder, with why it can't load (null when it can).</summary>
+public sealed record CustomAddonEntry(string Name, AddonKind Kind, string? Problem)
+{
+    /// <summary>How settings remember it: the folder's name for an addon, the file's for a plugin.</summary>
+    public string Key => Kind == AddonKind.Plugin ? Name + ".dll" : Name;
 }
 
 /// <summary>A downloaded addon: which version is on disk.</summary>
@@ -76,7 +88,6 @@ public sealed partial class AddonManager(AppPaths paths, HttpClient http)
             AddonOrigin.GitHubFolder, "seekey13/CrystalBuff", Folder: ""),
         new("debuff", "Debuff", AddonKind.Addon, "Removes one of your own status effects with a command (/debuff)."),
         new("distance", "Distance", AddonKind.Addon, "Shows the distance to your target. Part of Ashita's default setup."),
-        new("drawdistance", "DrawDistance", AddonKind.Addon, "Draws the world and characters further away. Pick how far below the list."),
         new("easyth", "EasyTH", AddonKind.Addon, "Tracks Treasure Hunter procs on the monsters you fight.",
             AddonOrigin.GitHubRelease, "ariel-logos/easyTH"),
         new("equipmon", "Equipmon", AddonKind.Addon, "Shows your equipment on screen at all times (Ashita's counterpart to EquipViewer)."),
@@ -117,6 +128,10 @@ public sealed partial class AddonManager(AppPaths paths, HttpClient http)
             AddonOrigin.GitHubRelease, "Hokuten85/XICamera", AssetPattern: "ashita4"),
         new("xiui", "XIUI", AddonKind.Addon, "A full interface overhaul: party list, target bar, hotbars and more (/xiui).",
             AddonOrigin.GitHubRelease, "tirem/XIUI", AssetPattern: @"^XIUI-[\d.]+\.zip$"),
+        new("xiv1ui", "xiv1ui", AddonKind.Addon,
+            "A full interface in the style of FINAL FANTASY XIV 1.0: minimap, party list, chat, action bar, target frame and more (/xiv1ui, or the Home key). " +
+            "Loads Nameplate with it. Untick Minimap, TParty, Distance, XIVBar, FancyCompass and Statustimers, which draw the same things.",
+            AddonOrigin.GitHubFolder, "metcalsr28/xiv1ui", Folder: "addons/xiv1ui", Requires: ["nameplate"]),
         new("xivbar", "XIVBar", AddonKind.Addon, "FFXIV-style HP, MP and TP bars.",
             AddonOrigin.GitHubRelease, "tirem/XIVBar"),
         new("xivparty", "XivParty", AddonKind.Addon, "An FFXIV-style party list with HP, MP, TP, jobs and buffs.",
@@ -136,7 +151,54 @@ public sealed partial class AddonManager(AppPaths paths, HttpClient http)
         ("InfoHUD (DreamEyes)", "Windower only, and built around Windower's GearSwap."),
         ("EquipViewer (Tako, Rubenator)", "Only for the old Ashita v3. Equipmon shows your equipment the same way."),
         ("Minimap (FFXIDB)", "Windower only. Ashita's own Minimap plugin is in the list."),
+        ("WatchExp (Ashita plugin)", "Only for the old Ashita v3: it lacks the plugin exports Ashita v4 needs, so it won't load. No Ashita v4 version exists yet."),
     ];
+
+    /// <summary>
+    /// Addons Ashita ships that the Settings page loads for its own options rather than the Addons page listing them.
+    /// </summary>
+    public static readonly AddonInfo DrawDistanceAddon = new("drawdistance", "DrawDistance", AddonKind.Addon, "Draws the world and characters further away.");
+
+    public static readonly AddonInfo FpsAddon = new("fps", "FPS", AddonKind.Addon, "Shows the frame rate and changes the frame rate cap (/fps).");
+
+    /// <summary>
+    /// The addons to load for these settings: the ticked ones, what they require, and those the Settings page's
+    /// options need (DrawDistance for a draw distance, FPS for the 60 fps lock).
+    /// </summary>
+    public static IReadOnlyList<AddonInfo> Resolve(AddonSettings settings)
+    {
+        var result = new List<AddonInfo>();
+        void Add(AddonInfo? addon)
+        {
+            if (addon is null || result.Any(a => a.Id == addon.Id))
+            {
+                return;
+            }
+
+            result.Add(addon);
+            foreach (var required in addon.Requires ?? [])
+            {
+                Add(Find(required));
+            }
+        }
+
+        foreach (var id in settings.Enabled)
+        {
+            Add(Find(id));
+        }
+
+        if (settings.DrawDistance > 0)
+        {
+            Add(DrawDistanceAddon);
+        }
+
+        if (settings.Fps60)
+        {
+            Add(Find(FpsAddon.Id) ?? FpsAddon);
+        }
+
+        return result;
+    }
 
     /// <summary>XIPivot (a PlayOnline plugin Ashita loads at start-up) puts texture and DAT packs over the game's files.</summary>
     public static readonly AddonInfo Pivot = new("pivot", "XIPivot", AddonKind.Plugin, "Loads texture packs and other DAT replacements over the game's files, without changing them.",
@@ -154,9 +216,12 @@ public sealed partial class AddonManager(AppPaths paths, HttpClient http)
     /// </summary>
     private static readonly IReadOnlyList<(int Version, string Id)> DefaultsAddedLater = [(2, "distance")];
 
-    public const int CatalogVersion = 2;
+    public const int CatalogVersion = 3;
 
-    /// <summary>Brings settings saved by an older LocalXI up to the current list (see <see cref="DefaultsAddedLater"/>).</summary>
+    /// <summary>
+    /// Brings settings saved by an older LocalXI up to the current list (see <see cref="DefaultsAddedLater"/>). In
+    /// version 3 DrawDistance left the Addons page for Settings, where choosing a distance loads it.
+    /// </summary>
     public static bool Upgrade(AddonSettings settings)
     {
         if (settings.CatalogVersion >= CatalogVersion)
@@ -169,6 +234,15 @@ public sealed partial class AddonManager(AppPaths paths, HttpClient http)
             if (!settings.Enabled.Contains(id))
             {
                 settings.Enabled.Add(id);
+            }
+        }
+
+        if (settings.CatalogVersion < 3)
+        {
+            // Before, a distance only applied with DrawDistance ticked; now it loads whenever a distance is chosen.
+            if (!settings.Enabled.Remove(DrawDistanceAddon.Id))
+            {
+                settings.DrawDistance = 0;
             }
         }
 
@@ -454,7 +528,7 @@ public sealed partial class AddonManager(AppPaths paths, HttpClient http)
     /// </summary>
     public bool PrepareForLaunch(AddonSettings settings, Action<string>? warn = null)
     {
-        var enabled = settings.Enabled.Select(Find).OfType<AddonInfo>().Where(IsAvailable).ToList();
+        var enabled = Resolve(settings).Where(IsAvailable).ToList();
         foreach (var addon in enabled.Where(a => a.Origin != AddonOrigin.Bundled).ToList())
         {
             if (!TryCopyIntoAshita(addon, warn))
@@ -462,6 +536,8 @@ public sealed partial class AddonManager(AppPaths paths, HttpClient http)
                 enabled.Remove(addon);
             }
         }
+
+        enabled.AddRange(PrepareCustomAddons(settings, warn));
 
         // Ashita's winefix plugin fixes a micro-stutter under newer Wine versions; it's only for Linux.
         WriteScript(OperatingSystemInfo.IsWine ? enabled.Append(WineFix) : enabled, SettingCommands(settings, enabled));
@@ -573,13 +649,20 @@ public sealed partial class AddonManager(AppPaths paths, HttpClient http)
         File.WriteAllText(Path.Combine(scripts, ScriptName), BuildScript(lines, enabled, commands));
     }
 
-    /// <summary>Commands that apply the Addons page's settings for addons once they've loaded.</summary>
+    /// <summary>Commands that apply the Settings page's options for addons once they've loaded.</summary>
     internal static IEnumerable<string> SettingCommands(AddonSettings settings, IEnumerable<AddonInfo> enabled)
     {
-        if (settings.DrawDistance > 0 && enabled.Any(a => a.Id == "drawdistance"))
+        var loaded = enabled.Select(a => a.Id).ToHashSet();
+        if (settings.DrawDistance > 0 && loaded.Contains(DrawDistanceAddon.Id))
         {
             yield return $"/drawdistance setworld {settings.DrawDistance}";
             yield return $"/drawdistance setentity {settings.DrawDistance}";
+        }
+
+        // The FPS addon's divisor: 1 is 60 frames a second, the game's own default being 2 (30).
+        if (settings.Fps60 && loaded.Contains(FpsAddon.Id))
+        {
+            yield return "/fps 1";
         }
     }
 
@@ -589,7 +672,7 @@ public sealed partial class AddonManager(AppPaths paths, HttpClient http)
     /// </param>
     internal static string BuildScript(IReadOnlyList<string> defaultScript, IEnumerable<AddonInfo> enabled, IEnumerable<string>? commands = null)
     {
-        var listed = Catalog.SelectMany(a => new[] { a.Id, a.Load }).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var listed = Catalog.Append(DrawDistanceAddon).SelectMany(a => new[] { a.Id, a.Load }).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var plugins = new List<string>();
         var addons = new List<string>();
         var rest = new List<string>();
@@ -639,7 +722,7 @@ public sealed partial class AddonManager(AppPaths paths, HttpClient http)
             }
 
             output.Add("");
-            output.Add("# Addon settings from LocalXI's Addons page.");
+            output.Add("# Addon settings from LocalXI's Settings page.");
             output.AddRange(settingCommands);
         }
 
@@ -696,6 +779,184 @@ public sealed partial class AddonManager(AppPaths paths, HttpClient http)
         lines.Add("max_age=600");
         lines.Add("size=128");
         File.WriteAllLines(Path.Combine(folder, "pivot.ini"), lines);
+    }
+
+    // ------------------------------------------------------------ the player's own addons
+
+    /// <summary>
+    /// The folder players put their own addons in: an addon as its folder (holding &lt;name&gt;.lua), a plugin as its
+    /// .dll. Kept outside Ashita's folder so an Ashita update can't remove them; copied in before each launch.
+    /// </summary>
+    public string CustomAddonsDir => Path.Combine(paths.DataRoot, "Custom Addons");
+
+    private string CustomManifest => Path.Combine(paths.AshitaDir, "config", "localxi", "custom-addons.txt");
+
+    /// <summary>What's in the Custom Addons folder, alphabetically, with why any of them can't load.</summary>
+    public IReadOnlyList<CustomAddonEntry> ListCustomAddons()
+    {
+        Directory.CreateDirectory(CustomAddonsDir);
+        var copiedBefore = ReadCustomManifest().Select(e => e.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var entries = new List<CustomAddonEntry>();
+
+        foreach (var folder in Directory.GetDirectories(CustomAddonsDir))
+        {
+            var name = Path.GetFileName(folder);
+            var problem = CustomAddonProblem(folder, name) ?? NameClash(name, AddonKind.Addon, copiedBefore);
+            entries.Add(new CustomAddonEntry(name, AddonKind.Addon, problem));
+        }
+
+        foreach (var dll in Directory.GetFiles(CustomAddonsDir, "*.dll"))
+        {
+            var name = Path.GetFileNameWithoutExtension(dll);
+            var problem = CustomPluginProblem(dll) ?? NameClash(name, AddonKind.Plugin, copiedBefore);
+            entries.Add(new CustomAddonEntry(name, AddonKind.Plugin, problem));
+        }
+
+        return entries.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>Why a folder in Custom Addons can't load in Ashita v4, or null when it looks like an Ashita v4 addon.</summary>
+    internal static string? CustomAddonProblem(string folder, string name)
+    {
+        var main = Path.Combine(folder, name + ".lua");
+        if (!File.Exists(main))
+        {
+            var nested = Directory.GetDirectories(folder).FirstOrDefault(d => File.Exists(Path.Combine(d, Path.GetFileName(d) + ".lua")));
+            return nested is not null
+                ? $"The addon is one folder deeper: move the '{Path.GetFileName(nested)}' folder itself into Custom Addons."
+                : $"No {name}.lua inside: an Ashita addon's folder holds a .lua file with the folder's name.";
+        }
+
+        // Ashita v3 addons also name themselves with _addon, so its event call is checked first.
+        var text = File.ReadAllText(main);
+        if (text.Contains("ashita.register_event", StringComparison.Ordinal))
+        {
+            return "Made for the old Ashita v3, which isn't compatible with the Ashita v4 LocalXI uses.";
+        }
+
+        if (text.Contains("_addon.", StringComparison.Ordinal) || text.Contains("windower.", StringComparison.Ordinal))
+        {
+            return "Made for Windower, which isn't compatible with Ashita.";
+        }
+
+        return null;
+    }
+
+    /// <summary>Why a .dll in Custom Addons can't load as an Ashita v4 plugin, or null when it can.</summary>
+    internal static string? CustomPluginProblem(string dll)
+    {
+        IReadOnlySet<string> exports;
+        try
+        {
+            exports = PeExports.Read(dll);
+        }
+        catch (Exception e) when (e is IOException or InvalidDataException or IndexOutOfRangeException or ArgumentException)
+        {
+            return "Not a plugin LocalXI can read.";
+        }
+
+        if (RequiredPluginExports.All(exports.Contains))
+        {
+            return null;
+        }
+
+        return exports.Contains("CreatePlugin") || exports.Contains("CreatePluginInfo")
+            ? "Made for the old Ashita v3, which isn't compatible with the Ashita v4 LocalXI uses."
+            : "Not an Ashita v4 plugin (Windower plugins and other programs can't load in Ashita).";
+    }
+
+    /// <summary>A custom addon named like one LocalXI lists or Ashita ships would replace it, so it isn't loaded.</summary>
+    private string? NameClash(string name, AddonKind kind, IReadOnlySet<string> copiedBefore)
+    {
+        if (Catalog.Append(DrawDistanceAddon).Append(Pivot).Any(a => a.Load.Equals(name, StringComparison.OrdinalIgnoreCase)))
+        {
+            return "Has the same name as an addon on LocalXI's list: tick that one instead, or rename the folder.";
+        }
+
+        var ashitaOwn = kind == AddonKind.Addon
+            ? Directory.Exists(Path.Combine(paths.AshitaDir, "addons", name))
+            : File.Exists(Path.Combine(paths.AshitaDir, "plugins", name + ".dll"));
+        return ashitaOwn && !copiedBefore.Contains(name)
+            ? "Ashita already has one by this name, which this would replace. Rename it to load it."
+            : null;
+    }
+
+    /// <summary>
+    /// Copies the ticked custom addons that can load into Ashita, after taking out the ones copied last time, and
+    /// returns them for the start-up script.
+    /// </summary>
+    private IReadOnlyList<AddonInfo> PrepareCustomAddons(AddonSettings settings, Action<string>? warn)
+    {
+        var entries = ListCustomAddons();
+        foreach (var (name, kind) in ReadCustomManifest())
+        {
+            try
+            {
+                if (kind == AddonKind.Addon)
+                {
+                    DeleteDirectory(Path.Combine(paths.AshitaDir, "addons", name));
+                }
+                else
+                {
+                    File.Delete(Path.Combine(paths.AshitaDir, "plugins", name + ".dll"));
+                }
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                warn?.Invoke($"Your addon {name} couldn't be taken out of Ashita's folder: {e.Message}");
+            }
+        }
+
+        var loaded = new List<AddonInfo>();
+        foreach (var entry in entries.Where(e => settings.Custom.Contains(e.Key, StringComparer.OrdinalIgnoreCase)))
+        {
+            if (entry.Problem is not null)
+            {
+                warn?.Invoke($"Your addon {entry.Name} wasn't loaded: {entry.Problem}");
+                continue;
+            }
+
+            try
+            {
+                if (entry.Kind == AddonKind.Addon)
+                {
+                    CopyDirectory(Path.Combine(CustomAddonsDir, entry.Name), Path.Combine(paths.AshitaDir, "addons", entry.Name));
+                }
+                else
+                {
+                    var plugins = Path.Combine(paths.AshitaDir, "plugins");
+                    Directory.CreateDirectory(plugins);
+                    File.Copy(Path.Combine(CustomAddonsDir, entry.Name + ".dll"), Path.Combine(plugins, entry.Name + ".dll"), overwrite: true);
+                }
+
+                loaded.Add(new AddonInfo("custom:" + entry.Key, entry.Name, entry.Kind, "Your own addon.", AddonOrigin.Custom, LoadName: entry.Name));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                warn?.Invoke($"Your addon {entry.Name} couldn't be put in place, so the game starts without it: {e.Message}");
+            }
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(CustomManifest)!);
+        File.WriteAllLines(CustomManifest, loaded.Select(a => $"{(a.Kind == AddonKind.Plugin ? "plugin" : "addon")}:{a.Load}"));
+        return loaded;
+    }
+
+    private IEnumerable<(string Name, AddonKind Kind)> ReadCustomManifest()
+    {
+        if (!File.Exists(CustomManifest))
+        {
+            yield break;
+        }
+
+        foreach (var line in File.ReadAllLines(CustomManifest))
+        {
+            var parts = line.Split(':', 2);
+            if (parts.Length == 2 && parts[1].Length > 0 && parts[1].IndexOfAny(Path.GetInvalidFileNameChars()) < 0)
+            {
+                yield return (parts[1], parts[0] == "plugin" ? AddonKind.Plugin : AddonKind.Addon);
+            }
+        }
     }
 
     // ------------------------------------------------------------ helpers

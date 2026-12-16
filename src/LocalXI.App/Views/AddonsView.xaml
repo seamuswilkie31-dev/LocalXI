@@ -79,14 +79,39 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                        <TextBlock Text="DrawDistance: how far to draw the world and characters" VerticalAlignment="Center" Margin="0,0,10,0" />
-                        <ComboBox ItemsSource="{Binding DrawDistances}" SelectedItem="{Binding SelectedDrawDistance}" DisplayMemberPath="Label" Width="150" />
-                    </StackPanel>
-                    <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,4,0,0"
-                               Text="Applies when DrawDistance is ticked: 1 is the game's usual distance and higher numbers draw further, at some cost in frame rate. You can change it in game too with /drawdistance setworld and setentity." />
                     <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,10,0,0"
-                               Text="Most addons have their own settings in game: type the addon's name as a command (for example /xiui, /mobdb or /camera). If the game starts misbehaving, untick the addons you added most recently. Check for updates asks each GitHub page for a newer version." />
+                               Text="Most addons have their own settings in game: type the addon's name as a command (for example /xiui, /mobdb or /camera). If the game starts misbehaving, untick the addons you added most recently. Check for updates asks each GitHub page for a newer version. Draw distance and the 60 fps lock are in Settings > Display." />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Your own addons" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,8"
+                               Text="Addons and plugins that aren't on the list above. Put an addon's folder (the one holding its .lua file) or a plugin's .dll in this folder, press Refresh and tick it. They're made by other people and run inside the game, so only add ones you trust." />
+                    <WrapPanel Margin="0,0,0,8">
+                        <Button Content="Open addons folder" Command="{Binding OpenCustomAddonsFolderCommand}" Margin="0,0,10,6" />
+                        <Button Content="Refresh" Command="{Binding RefreshCustomAddonsCommand}" Margin="0,0,10,6" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding CustomAddonsFolder}" Style="{StaticResource Hint}" />
+                    <TextBlock Text="{Binding CustomSummary}" Style="{StaticResource Hint}" TextWrapping="Wrap" />
+                    <ListBox ItemsSource="{Binding CustomAddons}" MinHeight="60" MaxHeight="220">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox IsChecked="{Binding Enabled}" IsEnabled="{Binding CanLoad}">
+                                        <TextBlock>
+                                            <Run Text="{Binding Name, Mode=OneWay}" />
+                                            <Run Text="{Binding Kind, Mode=OneWay}" Foreground="{StaticResource SubtleTextBrush}" FontSize="12" />
+                                        </TextBlock>
+                                    </CheckBox>
+                                    <TextBlock Text="{Binding Warning}" Style="{StaticResource Hint}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,8,0,0"
+                               Text="Changes apply when the game starts and are saved with Save addons. In game, /addon list shows which addons loaded." />
                 </StackPanel>
             </Border>
 
@@ -94,7 +119,7 @@
                 <StackPanel>
                     <TextBlock Text="Not available for Ashita" Style="{StaticResource SectionTitle}" />
                     <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,6"
-                               Text="These addons are often asked for, but they only exist for Windower or the old Ashita v3, which can't load into the Ashita LocalXI uses:" />
+                               Text="LocalXI uses Ashita v4. Addons and plugins made for Windower or for the old Ashita v3 are not compatible with it and can't be loaded, not even as your own addons. These often-asked-for ones are in that group:" />
                     <TextBlock Text="{Binding Unavailable}" TextWrapping="Wrap" LineHeight="22" />
                 </StackPanel>
             </Border>

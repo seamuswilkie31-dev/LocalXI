@@ -28,6 +28,12 @@
         <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
             <views:SettingsView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AuctionBotViewModel}">
+            <views:AuctionBotView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CreditsViewModel}">
+            <views:CreditsView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:LogsViewModel}">
             <views:LogsView />
         </DataTemplate>
@@ -61,12 +67,16 @@
                                      IsChecked="{Binding CurrentPageName, Converter={StaticResource EnumEquals}, ConverterParameter=Modifiers}" />
                         <RadioButton Style="{StaticResource NavItem}" GroupName="nav" Content="🧩  Addons"
                                      IsChecked="{Binding CurrentPageName, Converter={StaticResource EnumEquals}, ConverterParameter=Addons}" />
+                        <RadioButton Style="{StaticResource NavItem}" GroupName="nav" Content="💰  AH Bot"
+                                     IsChecked="{Binding CurrentPageName, Converter={StaticResource EnumEquals}, ConverterParameter=AuctionBot}" />
                         <RadioButton Style="{StaticResource NavItem}" GroupName="nav" Content="🌐  Network"
                                      IsChecked="{Binding CurrentPageName, Converter={StaticResource EnumEquals}, ConverterParameter=Network}" />
                         <RadioButton Style="{StaticResource NavItem}" GroupName="nav" Content="⚙  Settings"
                                      IsChecked="{Binding CurrentPageName, Converter={StaticResource EnumEquals}, ConverterParameter=Settings}" />
                         <RadioButton Style="{StaticResource NavItem}" GroupName="nav" Content="📜  Logs"
                                      IsChecked="{Binding CurrentPageName, Converter={StaticResource EnumEquals}, ConverterParameter=Logs}" />
+                        <RadioButton Style="{StaticResource NavItem}" GroupName="nav" Content="⭐  Credits"
+                                     IsChecked="{Binding CurrentPageName, Converter={StaticResource EnumEquals}, ConverterParameter=Credits}" />
                     </StackPanel>
                 </DockPanel>
             </Border>

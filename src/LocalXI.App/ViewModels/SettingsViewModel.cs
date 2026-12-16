@@ -29,6 +29,10 @@ public sealed record ControllerOption(ControllerType Type, string Label);
 
 public sealed record NumberOption(int Value, string Label);
 
+public sealed record RateOption(double Value, string Label);
+
+public sealed record GuildRestockOption(GuildRestock Mode, string Label);
+
 public sealed partial class GamepadButtonRow(GamepadAction action) : ObservableObject
 {
     public GamepadAction Action { get; } = action;
@@ -150,6 +154,15 @@ public sealed partial class SettingsViewModel(MainViewModel main) : PageViewMode
     [ObservableProperty]
     private WindowMode _windowMode;
 
+    public IReadOnlyList<NumberOption> DrawDistances { get; } =
+        [new(0, "The game's own"), .. AddonManager.DrawDistances.Select(d => new NumberOption(d, d == 1 ? "1 (the usual distance)" : d.ToString()))];
+
+    [ObservableProperty]
+    private NumberOption? _selectedDrawDistance;
+
+    [ObservableProperty]
+    private bool _fps60;
+
     [ObservableProperty]
     private bool _useAshita;
 
@@ -195,6 +208,123 @@ public sealed partial class SettingsViewModel(MainViewModel main) : PageViewMode
         new(3, "The same as the main job (75 / 75, 99 / 99)"),
     ];
 
+    // World rules (Server card).
+    private static string Times(double rate) => rate.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "x";
+
+    private static List<RateOption> Rates(IEnumerable<double> rates) =>
+        rates.Select(r => new RateOption(r, Math.Abs(r - 1.0) < 0.001 ? "Normal (1x)" : Times(r))).ToList();
+
+    public IReadOnlyList<RateOption> NmSpawnChances { get; } =
+        ServerSettingsFiles.NmSpawnChances.Select(r => new RateOption(r, r < 0 ? "Always pops" : Math.Abs(r - 1.0) < 0.001 ? "Normal (1x)" : Times(r))).ToList();
+
+    public IReadOnlyList<RateOption> NmCooldowns { get; } =
+        ServerSettingsFiles.NmCooldowns.Select(r => new RateOption(r, r == 0 ? "No wait" : Math.Abs(r - 1.0) < 0.001 ? "Normal" : $"{r * 100:0}% of normal")).ToList();
+
+    public IReadOnlyList<NumberOption> RespawnPercents { get; } =
+        WorldRulesModule.RespawnPercents.Select(p => new NumberOption(p, p == 100 ? "Normal" : $"{p}% of normal")).ToList();
+
+    public IReadOnlyList<RateOption> CasketRates { get; } =
+        ServerSettingsFiles.CasketRates.Select(r => new RateOption(r, r == 0 ? "Never" : Math.Abs(r - 0.1) < 0.001 ? "Normal (10%)" : $"{r * 100:0}%")).ToList();
+
+    public IReadOnlyList<NumberOption> CofferWaits { get; } =
+        ServerTuning.CofferWaitPercents.Select(p => new NumberOption(p, p == 100 ? "Normal (15 to 60 min)" : p == 0 ? "No wait" : $"{p}% of normal")).ToList();
+
+    public IReadOnlyList<RateOption> SkillUpRates { get; } = Rates(ServerSettingsFiles.RateMultipliers);
+
+    public IReadOnlyList<RateOption> GilRates { get; } = Rates(ServerSettingsFiles.RateMultipliers);
+
+    public IReadOnlyList<NumberOption> TreasureHunterBonuses { get; } =
+        WorldRulesModule.TreasureHunterBonuses.Select(b => new NumberOption(b, b == 0 ? "None" : $"+{b}")).ToList();
+
+    public IReadOnlyList<GuildRestockOption> GuildRestocks { get; } =
+    [
+        new(GuildRestock.Normal, "Normal (slow restock)"),
+        new(GuildRestock.FullEachDay, "Full again every game day"),
+        new(GuildRestock.NeverRunOut, "Never runs out"),
+    ];
+
+    [ObservableProperty]
+    private RateOption? _selectedNmSpawnChance;
+
+    [ObservableProperty]
+    private RateOption? _selectedNmCooldown;
+
+    [ObservableProperty]
+    private NumberOption? _selectedRespawn;
+
+    [ObservableProperty]
+    private RateOption? _selectedCasketRate;
+
+    [ObservableProperty]
+    private NumberOption? _selectedCofferWait;
+
+    [ObservableProperty]
+    private RateOption? _selectedSkillUpRate;
+
+    [ObservableProperty]
+    private RateOption? _selectedCraftSkillUpRate;
+
+    [ObservableProperty]
+    private RateOption? _selectedDropRate;
+
+    [ObservableProperty]
+    private NumberOption? _selectedTreasureHunter;
+
+    [ObservableProperty]
+    private RateOption? _selectedQuestGilRate;
+
+    [ObservableProperty]
+    private RateOption? _selectedMonsterGilRate;
+
+    [ObservableProperty]
+    private GuildRestockOption? _selectedGuildRestock;
+
+    [ObservableProperty]
+    private bool _regionalVendorsAlwaysOpen;
+
+    [ObservableProperty]
+    private bool _easyFullSpeedAhead;
+
+    private static T Pick<T>(IReadOnlyList<T> options, Func<T, bool> match) => options.FirstOrDefault(match) ?? options[0];
+
+    private static bool Same(double a, double b) => Math.Abs(a - b) < 0.0001;
+
+    private void LoadWorldRules(WorldRules rules)
+    {
+        SelectedNmSpawnChance = Pick(NmSpawnChances, o => Same(o.Value, rules.NmSpawnChance));
+        SelectedNmCooldown = Pick(NmCooldowns, o => Same(o.Value, rules.NmCooldown));
+        SelectedRespawn = Pick(RespawnPercents, o => o.Value == rules.RespawnPercent);
+        SelectedCasketRate = Pick(CasketRates, o => Same(o.Value, rules.CasketRate));
+        SelectedCofferWait = Pick(CofferWaits, o => o.Value == rules.CofferWaitPercent);
+        SelectedSkillUpRate = Pick(SkillUpRates, o => Same(o.Value, rules.SkillUpRate));
+        SelectedCraftSkillUpRate = Pick(SkillUpRates, o => Same(o.Value, rules.CraftSkillUpRate));
+        SelectedDropRate = Pick(SkillUpRates, o => Same(o.Value, rules.DropRate));
+        SelectedTreasureHunter = Pick(TreasureHunterBonuses, o => o.Value == rules.TreasureHunterBonus);
+        SelectedQuestGilRate = Pick(GilRates, o => Same(o.Value, rules.QuestGilRate));
+        SelectedMonsterGilRate = Pick(GilRates, o => Same(o.Value, rules.MonsterGilRate));
+        SelectedGuildRestock = Pick(GuildRestocks, o => o.Mode == rules.GuildRestock);
+        RegionalVendorsAlwaysOpen = rules.RegionalVendorsAlwaysOpen;
+        EasyFullSpeedAhead = rules.EasyFullSpeedAhead;
+    }
+
+    private WorldRules SaveWorldRules() => new()
+    {
+        NmSpawnChance = SelectedNmSpawnChance?.Value ?? 1.0,
+        NmCooldown = SelectedNmCooldown?.Value ?? 1.0,
+        RespawnPercent = SelectedRespawn?.Value ?? 100,
+        CasketRate = SelectedCasketRate?.Value ?? 0.1,
+        CofferWaitPercent = SelectedCofferWait?.Value ?? 100,
+        SkillUpRate = SelectedSkillUpRate?.Value ?? 1.0,
+        CraftSkillUpRate = SelectedCraftSkillUpRate?.Value ?? 1.0,
+        DropRate = SelectedDropRate?.Value ?? 1.0,
+        TreasureHunterBonus = SelectedTreasureHunter?.Value ?? 0,
+        QuestGilRate = SelectedQuestGilRate?.Value ?? 1.0,
+        MonsterGilRate = SelectedMonsterGilRate?.Value ?? 1.0,
+        GuildRestock = SelectedGuildRestock?.Mode ?? GuildRestock.Normal,
+        RegionalVendorsAlwaysOpen = RegionalVendorsAlwaysOpen,
+        EasyFullSpeedAhead = EasyFullSpeedAhead,
+    };
+
     [ObservableProperty]
     private bool _allowOlderClients;
 
@@ -229,6 +359,8 @@ public sealed partial class SettingsViewModel(MainViewModel main) : PageViewMode
         UiScale = Display.UiScales.Contains(config.Window.UiScale) ? config.Window.UiScale : 100;
         UseAshita = config.UseAshita;
         WindowsKey = config.Window.WindowsKey;
+        SelectedDrawDistance = DrawDistances.FirstOrDefault(d => d.Value == config.Addons.DrawDistance) ?? DrawDistances[0];
+        Fps60 = config.Addons.Fps60;
         Era = config.Server.Era;
         LazyZones = config.Server.LazyZones;
         ServerName = config.Server.ServerName ?? "";
@@ -236,6 +368,7 @@ public sealed partial class SettingsViewModel(MainViewModel main) : PageViewMode
         SelectedSpeed = Speeds.FirstOrDefault(o => o.Value == config.Server.SpeedPercent) ?? Speeds[0];
         SelectedSubJobRatio = SubJobRatios.FirstOrDefault(o => o.Value == config.Server.SubJobRatio) ?? SubJobRatios[0];
         LowMemory = config.Server.LowMemory;
+        LoadWorldRules(config.Server.Rules);
         HoldServerUpdates = config.Updates.HoldServer;
         HoldClientUpdates = config.Updates.HoldClient;
         var held = Launcher.HeldBack();
@@ -340,6 +473,8 @@ public sealed partial class SettingsViewModel(MainViewModel main) : PageViewMode
         config.Window.Mode = WindowMode;
         config.Window.UiScale = UiScale;
         config.Window.WindowsKey = WindowsKey;
+        config.Addons.DrawDistance = SelectedDrawDistance?.Value ?? 0;
+        config.Addons.Fps60 = Fps60;
         config.UseAshita = UseAshita;
         var eraChanged = Era != config.Server.Era;
         config.Server.Era = Era;
@@ -349,6 +484,7 @@ public sealed partial class SettingsViewModel(MainViewModel main) : PageViewMode
         config.Server.SpeedPercent = SelectedSpeed?.Value ?? 100;
         config.Server.SubJobRatio = SelectedSubJobRatio?.Value ?? 1;
         config.Server.LowMemory = LowMemory;
+        config.Server.Rules = SaveWorldRules();
         config.Updates.HoldServer = HoldServerUpdates;
         config.Updates.HoldClient = HoldClientUpdates;
         config.Server.AllowOlderClients = AllowOlderClients;

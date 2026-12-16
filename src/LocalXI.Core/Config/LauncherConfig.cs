@@ -121,8 +121,17 @@ public sealed class AddonSettings
     /// <summary>Downloaded addons kept at the version on this PC: Check for updates leaves them alone.</summary>
     public List<string> Held { get; set; } = [];
 
-    /// <summary>DrawDistance's world and character distance (1-20), or 0 to leave the game's own.</summary>
+    /// <summary>
+    /// DrawDistance's world and character distance (1-20), or 0 to leave the game's own. Chosen on the Settings page;
+    /// any distance loads the DrawDistance addon.
+    /// </summary>
     public int DrawDistance { get; set; }
+
+    /// <summary>Always run at 60 frames a second: loads the FPS addon and sets its divisor to 1 (Settings page).</summary>
+    public bool Fps60 { get; set; }
+
+    /// <summary>The player's own addons that are ticked, by <c>CustomAddonEntry.Key</c> (Custom Addons folder).</summary>
+    public List<string> Custom { get; set; } = [];
 
     /// <summary>
     /// Which version of LocalXI's addon list these settings were saved with (see <c>AddonManager.Upgrade</c>). Settings
@@ -208,6 +217,98 @@ public sealed class ServerOptions
     /// scripts then don't apply (see EraPresets.AllowsLazyZones).
     /// </summary>
     public bool LowMemory { get; set; }
+
+    /// <summary>The world rules on the Settings page (monsters, treasure, skills, shops).</summary>
+    public WorldRules Rules { get; set; } = new();
+
+    /// <summary>LocalXI's auction house bot (its own page).</summary>
+    public AuctionBotSettings AuctionBot { get; set; } = new();
+}
+
+public sealed class AuctionBotSettings
+{
+    public bool Enabled { get; set; }
+
+    /// <summary>Keep items for sale on the auction house.</summary>
+    public bool SellItems { get; set; } = true;
+
+    /// <summary>Which categories the bot keeps stocked.</summary>
+    public Server.AuctionBotCategories Categories { get; set; } = Server.AuctionBotCategories.All;
+
+    /// <summary>How many of each item (singles, and stacks too where the item stacks) the bot keeps listed.</summary>
+    public int StockPerItem { get; set; } = 2;
+
+    /// <summary>The bot's prices, in percent of its usual (four times what an NPC pays).</summary>
+    public int PricePercent { get; set; } = 100;
+
+    /// <summary>Buy what players list, at up to the bot's own price.</summary>
+    public bool BuyFromPlayers { get; set; } = true;
+
+    /// <summary>Minutes a player's listing waits before the bot buys it.</summary>
+    public int BuyAfterMinutes { get; set; } = 15;
+
+    /// <summary>Minutes between the bot's rounds while the server runs.</summary>
+    public int IntervalMinutes { get; set; } = 5;
+}
+
+public enum GuildRestock
+{
+    /// <summary>LandSandBoat's own: a few items back each game day, and what other players sell.</summary>
+    Normal,
+
+    /// <summary>Every item the guild normally keeps is back to full each game day.</summary>
+    FullEachDay,
+
+    /// <summary>Every item the guild sells is always on the shelf and never runs out.</summary>
+    NeverRunOut,
+}
+
+/// <summary>
+/// Server-wide rules for players on their own or in small groups. Each one's default is LandSandBoat's own, and
+/// LocalXI only touches a setting that's been changed.
+/// </summary>
+public sealed class WorldRules
+{
+    /// <summary>Multiplier on the chance a "lottery" notorious monster pops instead of its placeholder; -1 always pops it.</summary>
+    public double NmSpawnChance { get; set; } = 1.0;
+
+    /// <summary>Multiplier on the time before a lottery notorious monster can pop again (0 = no wait).</summary>
+    public double NmCooldown { get; set; } = 1.0;
+
+    /// <summary>Respawn time of every ordinary monster, in percent of its own.</summary>
+    public int RespawnPercent { get; set; } = 100;
+
+    /// <summary>Chance a defeated monster leaves a treasure casket (0.1 on retail).</summary>
+    public double CasketRate { get; set; } = 0.1;
+
+    /// <summary>The wait after a coffer or chest is opened before others in the area hold loot, in percent of retail's.</summary>
+    public int CofferWaitPercent { get; set; } = 100;
+
+    /// <summary>Multiplier on the chance of a combat or magic skill-up.</summary>
+    public double SkillUpRate { get; set; } = 1.0;
+
+    /// <summary>Multiplier on the chance of a crafting skill-up.</summary>
+    public double CraftSkillUpRate { get; set; } = 1.0;
+
+    /// <summary>Multiplier on item drop rates.</summary>
+    public double DropRate { get; set; } = 1.0;
+
+    /// <summary>Treasure Hunter levels every character gets on top of their own.</summary>
+    public int TreasureHunterBonus { get; set; }
+
+    /// <summary>Multiplier on gil from quests.</summary>
+    public double QuestGilRate { get; set; } = 1.0;
+
+    /// <summary>Multiplier on gil dropped by monsters.</summary>
+    public double MonsterGilRate { get; set; } = 1.0;
+
+    public GuildRestock GuildRestock { get; set; } = GuildRestock.Normal;
+
+    /// <summary>Regional vendors sell whatever nation holds their region in Conquest.</summary>
+    public bool RegionalVendorsAlwaysOpen { get; set; }
+
+    /// <summary>Full Speed Ahead! (the raptor ride for the chocobo mount): more time and a slower-tiring raptor.</summary>
+    public bool EasyFullSpeedAhead { get; set; }
 }
 
 /// <summary>Updates LocalXI makes when a newer LocalXI release pins newer versions of what it downloads.</summary>

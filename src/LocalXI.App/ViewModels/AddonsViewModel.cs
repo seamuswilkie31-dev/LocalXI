@@ -26,7 +26,17 @@ public sealed partial class AddonRow(AddonInfo info) : ObservableObject
     private string _source = "";
 }
 
-public sealed record DrawDistanceOption(int Value, string Label);
+public sealed partial class CustomAddonRow(CustomAddonEntry entry) : ObservableObject
+{
+    public CustomAddonEntry Entry { get; } = entry;
+    public string Name => Entry.Name;
+    public string Kind => Entry.Kind == AddonKind.Plugin ? "Plugin" : "Addon";
+    public string Warning => Entry.Problem ?? "";
+    public bool CanLoad => Entry.Problem is null;
+
+    [ObservableProperty]
+    private bool _enabled;
+}
 
 public sealed partial class TexturePackRow(string name, bool looksValid) : ObservableObject
 {
@@ -45,11 +55,10 @@ public sealed partial class AddonsViewModel(MainViewModel main) : PageViewModel(
 {
     public ObservableCollection<AddonRow> Addons { get; } = [];
     public ObservableCollection<TexturePackRow> TexturePacks { get; } = [];
+    public ObservableCollection<CustomAddonRow> CustomAddons { get; } = [];
 
     public string TexturePacksFolder => Launcher.Addons.TexturePacksDir;
-
-    public IReadOnlyList<DrawDistanceOption> DrawDistances { get; } =
-        [new(0, "The game's own"), .. AddonManager.DrawDistances.Select(d => new DrawDistanceOption(d, d.ToString()))];
+    public string CustomAddonsFolder => Launcher.Addons.CustomAddonsDir;
 
     /// <summary>Addons people ask for that Ashita v4 can't run, with what to use instead.</summary>
     public string Unavailable { get; } = string.Join("\n", AddonManager.Unavailable.Select(u => $"{u.Name}: {u.Instead}"));
@@ -68,7 +77,7 @@ public sealed partial class AddonsViewModel(MainViewModel main) : PageViewModel(
     private string _packSummary = "";
 
     [ObservableProperty]
-    private DrawDistanceOption? _selectedDrawDistance;
+    private string _customSummary = "";
 
     public override void OnShown()
     {
@@ -80,12 +89,34 @@ public sealed partial class AddonsViewModel(MainViewModel main) : PageViewModel(
             Addons.Add(new AddonRow(info) { Enabled = settings.Enabled.Contains(info.Id), Held = settings.Held.Contains(info.Id), Source = SourceText(info) });
         }
 
-        SelectedDrawDistance = DrawDistances.FirstOrDefault(d => d.Value == settings.DrawDistance) ?? DrawDistances[0];
-
         PivotEnabled = settings.PivotEnabled;
         PivotSource = SourceText(AddonManager.Pivot);
         RefreshTexturePacks();
+        CustomAddons.Clear();
+        RefreshCustomAddons();
     }
+
+    [RelayCommand]
+    private void RefreshCustomAddons()
+    {
+        // Keep ticks made since the page opened; otherwise what's saved.
+        var ticked = CustomAddons.Count > 0
+            ? CustomAddons.Where(c => c.Enabled).Select(c => c.Entry.Key).ToHashSet(StringComparer.OrdinalIgnoreCase)
+            : Launcher.Config.Addons.Custom.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        CustomAddons.Clear();
+        foreach (var entry in Launcher.Addons.ListCustomAddons())
+        {
+            CustomAddons.Add(new CustomAddonRow(entry) { Enabled = entry.Problem is null && ticked.Contains(entry.Key) });
+        }
+
+        CustomSummary = CustomAddons.Count == 0
+            ? "None yet. Open the folder, put in an addon's folder (the one holding its .lua file) or a plugin's .dll, then press Refresh."
+            : "Tick the ones to load. They're copied into Ashita each time the game starts.";
+    }
+
+    [RelayCommand]
+    private void OpenCustomAddonsFolder() => MainViewModel.OpenFolder(Launcher.Addons.CustomAddonsDir);
 
     private string SourceText(AddonInfo info)
     {
@@ -168,12 +199,13 @@ public sealed partial class AddonsViewModel(MainViewModel main) : PageViewModel(
         var settings = Launcher.Config.Addons;
         settings.Enabled = Addons.Where(a => a.Enabled).Select(a => a.Info.Id).ToList();
         settings.Held = Addons.Where(a => a.Held && a.IsDownload).Select(a => a.Info.Id).ToList();
-        settings.DrawDistance = SelectedDrawDistance?.Value ?? 0;
         settings.PivotEnabled = PivotEnabled;
         settings.TexturePacks = TexturePacks.Select(p => new TexturePack(p.Name, p.Enabled)).ToList();
+        settings.Custom = CustomAddons.Where(c => c.Enabled && c.CanLoad).Select(c => c.Entry.Key).ToList();
         Launcher.SaveConfig();
 
-        var missing = Addons.Where(a => a.Enabled && a.IsDownload && !Launcher.Addons.IsAvailable(a.Info)).Select(a => a.Info).ToList();
+        // Includes what ticked addons need (xiv1ui brings Nameplate).
+        var missing = AddonManager.Resolve(settings).Where(a => a.Origin != AddonOrigin.Bundled && !Launcher.Addons.IsAvailable(a)).ToList();
         if (PivotEnabled && !Launcher.Addons.IsAvailable(AddonManager.Pivot))
         {
             missing.Add(AddonManager.Pivot);

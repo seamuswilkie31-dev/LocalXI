@@ -261,7 +261,7 @@ public class AddonListTests
     public void DrawDistance_IsSetAfterAshitasWait()
     {
         string[] defaults = ["/load addons", "/addon load fps", "/wait 3", "/ambient 255 255 255"];
-        var chosen = new[] { AddonManager.Find("drawdistance")! };
+        var chosen = new[] { AddonManager.DrawDistanceAddon };
         var commands = AddonManager.SettingCommands(new AddonSettings { DrawDistance = 8 }, chosen);
         var script = AddonManager.BuildScript(defaults, chosen, commands).Split(Environment.NewLine);
 

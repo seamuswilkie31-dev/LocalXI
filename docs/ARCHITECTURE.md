@@ -223,6 +223,11 @@ copy of its check, so the module also swaps that copy in `xi.events.handler.chec
 start-up and every JST midnight. With every event on its usual dates there's no module file: LandSandBoat logs a
 module that declares no overrides as an error.
 
+With zones loaded on demand, the Starlight Celebration's `generateEntities` only decorates the cities loaded when
+the event starts, so the module also overrides `xi.player.onGameIn` (a global, so the override applies) and adds
+the same entities to a city the first time someone enters it while the event is on. Zone scripts loaded later never
+get module overrides, which is why it isn't hooked on the zone's own `onInitialize`.
+
 ## World settings and updates
 
 Whole numbers travel as environment variables (`ServerTuning`): movement speed as `XI_MAP_BASE_SPEED` (normally
@@ -231,6 +236,41 @@ Whole numbers travel as environment variables (`ServerTuning`): movement speed a
 only types an environment override as a number when every character is a digit, so `ServerSettingsFiles` writes
 `settings/main.lua` (server name, welcome message, `WEAPON_SKILL_POWER`) and `settings/map.lua` (`EXP_RATE`) as
 copies of the defaults with those lines changed, and removes them again when everything is back to default.
+
+The world rules (`WorldRules`) use the same paths where LandSandBoat has a setting: `NM_LOTTERY_CHANCE`,
+`NM_LOTTERY_COOLDOWN`, `CASKET_DROP_RATE` and `GIL_RATE` in `main.lua`; `SKILLUP_CHANCE_MULTIPLIER`,
+`CRAFT_CHANCE_MULTIPLIER`, `DROP_RATE_MULTIPLIER` and `MOB_GIL_MULTIPLIER` in `map.lua`; the coffer and chest
+illusion times as `XI_MAIN_*` variables. The rest are LocalXI's server module `world_rules.lua`
+(`WorldRulesModule`), written only when one is changed:
+
+- **Respawn**: respawn times now come from `data/zones/*/mobs.yaml`, not the database, so the module overrides
+  `xi.mob.onMobDeathEx` (called for every kill) and sets the dying monster's next respawn to the chosen share of
+  its own, remembering the original.
+- **Guild shops**: raises each item's restock in `xi.data.guildShops` before a shop's first day, and for "never runs
+  out" puts the stock back after every purchase (`xi.guildShops.onPlayerBuy`).
+- **Regional vendors**: `xi.shop.handleRegionalShop` asks `GetRegionOwner`; the override answers with the vendor's
+  own nation, from the city it stands in, for that one call.
+- **Treasure Hunter**: `xi.player.onGameIn` adds the bonus on login (not on zoning, which keeps mods).
+- **Full Speed Ahead!**: sets `xi.full_speed_ahead`'s duration and motivation values, now if that script has
+  loaded, otherwise as it loads.
+
+## Auction house bot
+
+LandSandBoat has none, so `AuctionHouseBot` works on the `auction_house` table while the server runs
+(`LauncherService.RestartAuctionBot`, every few minutes). It lists items as seller 0 named `AHBot`, topping each
+item up to the chosen count of singles and stacks with one `INSERT ... SELECT` over `item_basic` (never items
+flagged no-auction, exclusive or GM-only), and keeps their date fresh so the search server's expiry (which returns
+items to their seller) never takes them. Buying marks a player's listing sold, as the map server does; the
+`auction_house_buy` trigger then pays the seller through the delivery box. Turning it off deletes its unsold
+listings.
+
+## PlayOnline editions
+
+xiloader's `--lang` picks the edition: JP, US or EU, each with its own registry key (`SOFTWARE\PlayOnline`,
+`PlayOnlineUS`, `PlayOnlineEU`) and PlayOnline core class; the European core is `polcoreeu.dll`. `FfxiInstallation`
+finds the viewer through any edition's key, works out the edition (`PlayOnlineRegistry.DetectRegion`: the core file
+first, then which key points at the folder), and LocalXI passes `--lang` for EU and JP and registers that edition's
+core class in **Fix registry**.
 
 Low memory mode starts `xi_map` with `--lazy` in the classic era too. Measured with a classic world: about 120 MB
 at start-up instead of 2.9 GB. Module overrides are applied once at start-up, to zones that are loaded then, so the

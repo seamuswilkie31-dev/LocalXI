@@ -38,6 +38,9 @@ git push origin v0.1.0
 The workflow runs the tests, builds the single-file `LocalXI.exe` and attaches it to a `v0.1.0` release. Point
 friends at **Releases → latest**.
 
+A pre-release build uses a `-pre.N` tag: `v0.3.0-pre.1` is published as **LocalXI 0.3.0 Pre-Release Build 1**,
+marked as a pre-release, so it isn't offered as the latest version.
+
 ## Updating pinned third-party components
 
 For MariaDB, Ashita, xiloader or the Visual C++ runtime, change the URL, version and `sha256` in
