@@ -1,18 +1,14 @@
-Title: Your Christmas Wishes Have Been Answered!
-Author: The LocalXI team
+Title: Your Christmas Wishes Have Been Granted!
+Author: River & Seamus
 Date: December 2026
-Build: LocalXI 0.3.0 Pre-Release Build 2
+Build: LocalXI 0.3.0
 ---
-DRAFT: River's post goes here. Until it arrives, here is what is new in 0.3.0.
+Sorry for the holdup everybody, it's been a very busy past 2 weeks! (Getting GTA 6 running on PC) We are back now though, and return to you with the Christmas update promised back in early November!
 
-## Make the world your own
-- World rules: notorious monster pop chance, respawn times, casket chances, skill-up, drop and gil multipliers, guild shops that never run out and more.
-- EXP up to ten times and movement speed up to three times.
-- An auction house bot that stocks the auction house and buys what you list.
+We have included a good chunk of the community requests, we've also got some amazing new artwork done by the very talented M3gatr0nous! We're hoping to incorporate more of their art down the road!
 
-## A launcher that looks the part
-- Themes: Christmas and Halloween colours, with falling snow if you like.
-- A new logo, a blog, and art from our community on the Play page.
+I also recently saw that some of our code was added to XI Forever Offline which is pretty cool!
 
-## More addons
-- xiv1ui, your own Ashita v4 addons, and draw distance and 60 frames a second on the Settings page.
+We hope you have a Merry Christmas/Happy Holidays!
+
+-River & Seamus

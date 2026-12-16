@@ -12,7 +12,7 @@ public sealed record BlogBlock(BlogBlockKind Kind, string Text);
 /// <summary>
 /// A post for the launcher's Blog page. Posts are plain text so whoever writes one needs no tools:
 /// <code>
-/// Title: Your Christmas Wishes Have Been Answered!
+/// Title: Your Christmas Wishes Have Been Granted!
 /// Author: River
 /// Date: 16 December 2026
 /// Build: LocalXI 0.3.0 Pre-Release Build 2
