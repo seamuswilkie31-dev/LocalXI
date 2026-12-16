@@ -357,7 +357,7 @@ public sealed class LauncherService : IAsyncDisposable
             WorldRulesModule.WriteModule(ServerDirectory, Config.Server.Rules);
             await LocalXiModule.AddDualWieldTraitsAsync(Database, cancellationToken);
             EraPresets.WriteModuleList(ServerDirectory);
-            foreach (var problem in ServerSettingsFiles.Apply(ServerDirectory, Config.Server))
+            foreach (var problem in ServerSettingsFiles.Apply(ServerDirectory, Config.Server).Concat(Utf8CodePage.Apply(ServerDirectory)))
             {
                 Logs.Add("launcher", problem);
             }
