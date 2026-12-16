@@ -9,7 +9,7 @@ public sealed record MascotArt(string File, string Artist)
 {
     public static IReadOnlyList<MascotArt> All { get; } =
     [
-        new("localximascot.png", "@Phireflipikedesigns"),
+        new("localximascot.png", "@m3gatr0nous"),
     ];
 
     /// <summary>The piece for this run of the launcher.</summary>

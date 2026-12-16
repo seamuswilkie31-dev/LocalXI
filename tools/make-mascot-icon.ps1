@@ -1,7 +1,7 @@
 ﻿<#
 .SYNOPSIS
     Makes LocalXI's app icon from the mascot art (src\LocalXI.App\Assets\Sprites\localximascot.png, by
-    @Phireflipikedesigns) and writes src\LocalXI.App\Assets\LocalXI.ico plus a 256px PNG preview.
+    @m3gatr0nous) and writes src\LocalXI.App\Assets\LocalXI.ico plus a 256px PNG preview.
 
 .DESCRIPTION
     Needs Windows PowerShell (powershell.exe -STA). Large sizes show the whole mascot; 32px and smaller show its
