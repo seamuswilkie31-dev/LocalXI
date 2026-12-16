@@ -282,6 +282,8 @@ dotnet publish src/LocalXI.App -c Release -r win-x64 --self-contained -p:Publish
 | `components.json` | Pinned versions and SHA-256 hashes of everything the launcher downloads |
 | `.github/workflows` | Launcher CI/release, and the LandSandBoat Windows build |
 
+Team: Seamus, River, Claude
+
 Publishing releases (including the first server package): [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Legal
