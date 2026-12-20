@@ -195,14 +195,21 @@ ships newer ones. LocalXI never updates anything on its own otherwise, and addon
 
 ## Themes and the blog
 
-The **Themes** page switches the launcher between its default colours, **Christmas** (pine green and holly red) and
-**Halloween** (dark purple and pumpkin orange), and can add falling snow. The choice is saved, so LocalXI opens the
+The **Themes** page switches the launcher between its default colours, **Christmas** (pine green and holly red),
+**Halloween** (dark purple and pumpkin orange) and **PlayOnline** (the PlayOnline Viewer's glossy blue gradients, with
+chrome-white, shadowed text), and can add falling snow. The choice is saved, so LocalXI opens the
 same way next time; the first-time setup always uses the default look. The **Blog** page has the team's notes on the
 latest build, and the Play page shows its headline beside art made for LocalXI by our community, a different piece
 each time LocalXI opens.
 
 In December, until you pick a theme or change the snow yourself, LocalXI wears the Christmas theme with snow. Once you
 choose, it keeps your choice all year.
+
+The Themes page also turns the **PlayOnline Viewer sounds** on or off (on by default). LocalXI plays the Viewer's own
+sound effects as it opens, on the left menu (hover and click), on the Addons page's checkboxes, and on Play: the Play
+sound, then a waiting sound while the server starts, and a chime once all five server parts are running. The sounds
+are read from the PlayOnline Viewer installed with your game (`PlayOnlineViewer\viewer\data\system\sound\viewer.esd`)
+and decoded in memory, so nothing is copied or converted; without the Viewer the launcher stays silent.
 
 ## Discord
 

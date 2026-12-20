@@ -1,5 +1,16 @@
 # Testing status
 
+## Update batch 3 (December 2026, Windows 10 22H2)
+
+- **Unit tests** (`dotnet test`, 192 tests), adding the PlayOnline sound file decoder (4-bit ADPCM blocks, its
+  prediction filters, loop points and the WAV it can write).
+- **The PlayOnline Viewer's sounds**: all eleven requested effects (se000002, 03, 11, 57, 65, 67, 97, 98, 99, 101,
+  102) decoded from this PC's Viewer as 48 kHz stereo, 0.3 to 8.8 seconds long, with no clipping; se000067 loops
+  from its own loop point. Still to check by ear: each sound in the launcher, and the Play sequence with a server
+  start.
+- **On screen** (the playtest copy): the PlayOnline theme on the Themes and Play pages (gradients on the window,
+  sidebar, cards, menu selection and Play button; shadowed text), and the new sounds checkbox.
+
 ## 0.3.0 batch 3 (December 2026, Windows 10 22H2)
 
 - **Unit tests** (`dotnet test`, 178 tests), adding the December default theme (and that a saved choice wins over

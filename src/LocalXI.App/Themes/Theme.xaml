@@ -3,7 +3,7 @@
                     xmlns:conv="clr-namespace:LocalXI.App.Converters">
 
     <!-- Palette. The Fluent dark theme styles the controls; these cover the launcher's own surfaces. The Themes page
-         recolours them in place (ThemeManager), so they stay plain SolidColorBrushes. -->
+         recolours them in place (ThemeManager), with plain colours or, for the PlayOnline theme, gradients. -->
     <SolidColorBrush x:Key="WindowBrush" Color="#10151C" />
     <SolidColorBrush x:Key="TextBrush" Color="#E8EDF3" />
     <SolidColorBrush x:Key="InsetBrush" Color="#151C25" />

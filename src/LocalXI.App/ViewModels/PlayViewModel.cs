@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using LocalXI.App.Audio;
 using LocalXI.Core.Config;
 using LocalXI.Core.Game;
 using LocalXI.Core.Network;
@@ -68,7 +69,13 @@ public sealed partial class PlayViewModel : PageViewModel
     private async Task PlayAsync()
     {
         EnsureStatusUpdates();
-        var started = await Main.RunAsync(progress => Launcher.PlayAsync(progress, CancellationToken.None));
+        var server = Launcher.Config.RunsLocalServer && Launcher.ServerPackage.LooksValid ? Launcher.Server : null;
+        bool started;
+        using (ServerStartSounds.Begin(server))
+        {
+            started = await Main.RunAsync(progress => Launcher.PlayAsync(progress, CancellationToken.None));
+        }
+
         if (started)
         {
             Main.Status = "Have fun in Vana'diel!";

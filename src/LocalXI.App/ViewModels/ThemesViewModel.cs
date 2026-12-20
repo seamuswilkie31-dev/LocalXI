@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using LocalXI.App.Audio;
 using LocalXI.Core.Config;
 
 namespace LocalXI.App.ViewModels;
@@ -24,6 +25,7 @@ public sealed partial class ThemesViewModel : PageViewModel
         new(LauncherTheme.Default, "Default", "LocalXI's own dark blue and gold.", ["#10151C", "#1C2430", "#D9B25A"]),
         new(LauncherTheme.Christmas, "Christmas", "Pine green and holly red.", ["#0C1A12", "#4E1016", "#D9434B"]),
         new(LauncherTheme.Halloween, "Halloween", "Dark purple and pumpkin orange.", ["#120C1A", "#2A1A40", "#F2892B"]),
+        new(LauncherTheme.PlayOnline, "PlayOnline", "The PlayOnline Viewer's glossy blues and chrome text.", ["#0A2349", "#3F72B9", "#5BBEF5"]),
     ];
 
     [ObservableProperty]
@@ -31,6 +33,14 @@ public sealed partial class ThemesViewModel : PageViewModel
 
     [ObservableProperty]
     private bool _snow;
+
+    [ObservableProperty]
+    private bool _sounds;
+
+    /// <summary>Where the PlayOnline Viewer's sounds come from, or why there are none.</summary>
+    public string SoundsSource => ViewerSounds.Folder is { } folder
+        ? "Played from your PlayOnline Viewer: " + folder
+        : "Your PlayOnline Viewer wasn't found next to the game, so there are no sounds to play. Check the game folder in Settings.";
 
     public override void OnShown() => Load();
 
@@ -41,12 +51,34 @@ public sealed partial class ThemesViewModel : PageViewModel
         _loading = true;
         Selected = Options.FirstOrDefault(option => option.Theme == theme) ?? Options[0];
         Snow = snow;
+        Sounds = Launcher.Config.Appearance.PlayOnlineSounds;
+        OnPropertyChanged(nameof(SoundsSource));
         _loading = false;
     }
 
     partial void OnSelectedChanged(ThemeOption value) => Save();
 
     partial void OnSnowChanged(bool value) => Save();
+
+    /// <summary>Kept apart from the theme, so turning the sounds on or off doesn't stop the launcher following the season.</summary>
+    partial void OnSoundsChanged(bool value)
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        Launcher.Config.Appearance.PlayOnlineSounds = value;
+        Launcher.SaveConfig();
+        if (value)
+        {
+            ViewerSounds.PlayCheckbox();
+        }
+        else
+        {
+            ViewerSounds.Close();
+        }
+    }
 
     /// <summary>Keeps both settings as they show now, as the user's own choice, so the season no longer overrides them.</summary>
     private void Save()

@@ -9,7 +9,7 @@
                 <StackPanel>
                     <TextBlock Text="Colours" Style="{StaticResource SectionTitle}" />
                     <TextBlock Style="{StaticResource Hint}"
-                               Text="Changes show straight away and are kept for the next time you open LocalXI. Themes other than the default give the text a shadow." />
+                               Text="Changes show straight away and are kept for the next time you open LocalXI. Themes other than the default give the text a shadow, and PlayOnline gives it a gradient too." />
                     <ListBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="0,6,0,0">
                         <ListBox.ItemsPanel>
@@ -72,6 +72,10 @@
                     <CheckBox Content="Falling Christmas snow" IsChecked="{Binding Snow}" />
                     <TextBlock Style="{StaticResource Hint}" Margin="28,0,0,0"
                                Text="Snow drifts down over the launcher with any theme. It is light on your computer and stops while LocalXI is minimised." />
+                    <CheckBox Content="PlayOnline Viewer sounds" IsChecked="{Binding Sounds}" Margin="0,8,0,0" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="28,0,0,0"
+                               Text="The sounds of the PlayOnline Viewer as LocalXI opens, on the menu, the Addons page's checkboxes and the Play button. They are read from your own PlayOnline install; nothing is copied." />
+                    <TextBlock Style="{StaticResource Hint}" Margin="28,0,0,0" Text="{Binding SoundsSource}" FontSize="12" />
                 </StackPanel>
             </Border>
         </StackPanel>

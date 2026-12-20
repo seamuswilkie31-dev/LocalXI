@@ -72,6 +72,7 @@ public enum LauncherTheme
     Default,
     Christmas,
     Halloween,
+    PlayOnline,
 }
 
 public sealed class AppearanceSettings
@@ -80,6 +81,12 @@ public sealed class AppearanceSettings
 
     /// <summary>Snow falling over the launcher window.</summary>
     public bool Snow { get; set; }
+
+    /// <summary>
+    /// The PlayOnline Viewer's sound effects on the launcher's menus, checkboxes and Play button, read from the player's
+    /// own PlayOnline install. Silent when the Viewer isn't found.
+    /// </summary>
+    public bool PlayOnlineSounds { get; set; } = true;
 
     /// <summary>
     /// The user has picked a theme or turned the snow on or off on the Themes page. Until then the launcher dresses
