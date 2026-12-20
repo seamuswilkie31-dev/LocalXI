@@ -35,6 +35,14 @@ public static class ThemeManager
             "#120C1A", "#F2ECF7", "#1A1226", "#1D0F30", "#2A1A40", "#4A2F6B", "#C4B4D8",
             "#F2892B", "#F7A253", "#D2701A", "#1A0E04", "#2E1A48", "#3B2259", "#7A54A8",
         ],
+        // The PlayOnline Viewer's glossy blues: gradients from light at the top to deep at the bottom, chrome white
+        // text and aqua buttons, in the "Frutiger Aero" style of its day. "a>b>c" is a top-to-bottom gradient.
+        [LauncherTheme.PlayOnline] =
+        [
+            "#163E78>#0A2349>#051530", "#FFFFFF>#DCEBFA", "#0C2A55>#123A70", "#4A84CC>#1F4F95>#123569",
+            "#3F72B9>#28579E>#1B4585", "#8DBDF0", "#CFE3F8", "#C6F0FF>#5BBEF5>#2A8CE0", "#E0F8FF>#86D4FA>#43A6EC",
+            "#4AA6EC>#2A84D2>#1F6DB8", "#06224A", "#6098DA>#2C62AB", "#9CD0F8>#4A8FD8>#2B67B3", "#C2E2FF",
+        ],
     };
 
     private static DropShadowEffect? _shadow;
@@ -62,23 +70,35 @@ public static class ThemeManager
             }
             else
             {
-                var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(palette[i]));
-                brush.Freeze();
-                resources[Keys[i]] = brush;
+                resources[Keys[i]] = ToBrush(palette[i]);
             }
         }
 
         Current = palette is null ? LauncherTheme.Default : theme;
-        _shadow = palette is null ? null : Shadow();
+        _shadow = palette is null ? null : Shadow(theme);
         foreach (Window window in Application.Current.Windows)
         {
             ApplyShadow(window);
         }
     }
 
-    private static DropShadowEffect Shadow()
+    /// <summary>A colour, or a top-to-bottom gradient written "#top>#middle>#bottom".</summary>
+    public static Brush ToBrush(string spec)
     {
-        var effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 3, ShadowDepth = 1.5, Direction = 315, Opacity = 0.8 };
+        var colors = spec.Split('>').Select(c => (Color)ColorConverter.ConvertFromString(c.Trim())).ToList();
+        Brush brush = colors.Count == 1
+            ? new SolidColorBrush(colors[0])
+            : new LinearGradientBrush(new GradientStopCollection(colors.Select((c, i) => new GradientStop(c, (double)i / (colors.Count - 1)))), 90);
+        brush.Freeze();
+        return brush;
+    }
+
+    private static DropShadowEffect Shadow(LauncherTheme theme)
+    {
+        // The PlayOnline theme's deeper navy shadow gives its text the raised look of the Viewer's.
+        var effect = theme == LauncherTheme.PlayOnline
+            ? new DropShadowEffect { Color = Color.FromRgb(0x02, 0x0C, 0x24), BlurRadius = 4, ShadowDepth = 2, Direction = 300, Opacity = 0.95 }
+            : new DropShadowEffect { Color = Colors.Black, BlurRadius = 3, ShadowDepth = 1.5, Direction = 315, Opacity = 0.8 };
         effect.Freeze();
         return effect;
     }

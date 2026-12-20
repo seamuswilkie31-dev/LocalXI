@@ -3,7 +3,7 @@
                     xmlns:conv="clr-namespace:LocalXI.App.Converters">
 
     <!-- Palette. The Fluent dark theme styles the controls; these cover the launcher's own surfaces. The Themes page
-         recolours them in place (ThemeManager), so they stay plain SolidColorBrushes. -->
+         recolours them in place (ThemeManager), with plain colours or, for the PlayOnline theme, gradients. -->
     <SolidColorBrush x:Key="WindowBrush" Color="#10151C" />
     <SolidColorBrush x:Key="TextBrush" Color="#E8EDF3" />
     <SolidColorBrush x:Key="InsetBrush" Color="#151C25" />
@@ -142,6 +142,14 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- A page's own scroll viewer: it reaches into the page's right margin, so the scroll bar sits in that free space
+         instead of against the cards, which keep a small gap from it. -->
+    <Style x:Key="PageScroll" TargetType="ScrollViewer">
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="Margin" Value="0,0,-26,0" />
+        <Setter Property="Padding" Value="0,0,9,0" />
     </Style>
 
     <Style x:Key="LogBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">

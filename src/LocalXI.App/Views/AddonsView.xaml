@@ -1,7 +1,8 @@
 <UserControl x:Class="LocalXI.App.Views.AddonsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ButtonBase.Click="OnClick">
+    <ScrollViewer Style="{StaticResource PageScroll}">
         <StackPanel>
             <DockPanel Margin="0,0,0,10">
                 <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="Save addons" Command="{Binding SaveCommand}" VerticalAlignment="Center" />

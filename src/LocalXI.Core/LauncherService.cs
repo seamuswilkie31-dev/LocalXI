@@ -347,7 +347,7 @@ public sealed class LauncherService : IAsyncDisposable
         await MariaDb.StartAsync(Database, cancellationToken);
 
         // Low memory mode loads zones on demand even in classic, giving up the classic rules kept in zone scripts.
-        var lazy = (Config.Server.LazyZones && EraPresets.AllowsLazyZones(Config.Server.Era)) || Config.Server.LowMemory;
+        var lazy = (Config.Server.LoadZonesOnDemand && EraPresets.AllowsLazyZones(Config.Server.Era)) || Config.Server.LowMemory;
 
         // Only manage the module list and settings files in the downloaded server; a developer's own build keeps theirs.
         if (string.IsNullOrWhiteSpace(Config.Server.OverrideDirectory))
@@ -356,7 +356,7 @@ public sealed class LauncherService : IAsyncDisposable
             SeasonalEvents.WriteModule(ServerDirectory, Config.Server.Events, lazy);
             WorldRulesModule.WriteModule(ServerDirectory, Config.Server.Rules);
             await LocalXiModule.AddDualWieldTraitsAsync(Database, cancellationToken);
-            EraPresets.WriteModuleList(ServerDirectory);
+            EraPresets.WriteModuleList(ServerDirectory, Config.Server.Era);
             foreach (var problem in ServerSettingsFiles.Apply(ServerDirectory, Config.Server).Concat(Utf8CodePage.Apply(ServerDirectory)))
             {
                 Logs.Add("launcher", problem);

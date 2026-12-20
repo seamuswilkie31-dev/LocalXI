@@ -82,13 +82,34 @@ public class EraPresetTests : IDisposable
     [Fact]
     public void ModuleList_EnablesEraLuaOnlyWhenTheServerHasIt()
     {
-        EraPresets.WriteModuleList(_root);
+        EraPresets.WriteModuleList(_root, GameEra.Classic75);
         Assert.False(File.Exists(Path.Combine(_root, EraPresets.ModuleListFile)));
 
         Directory.CreateDirectory(Path.Combine(_root, "modules", "era", "lua"));
-        EraPresets.WriteModuleList(_root);
+        EraPresets.WriteModuleList(_root, GameEra.Classic75);
         Assert.Contains("era/lua", File.ReadAllLines(Path.Combine(_root, EraPresets.ModuleListFile)));
         Assert.DoesNotContain(LocalXiModule.Folder, File.ReadAllLines(Path.Combine(_root, EraPresets.ModuleListFile)));
+    }
+
+    [Fact]
+    public void ModuleList_LeavesTheEraModuleOutOfModernWorlds()
+    {
+        // Listing era/lua also applies modules/era/data (classic merit caps), which doesn't follow the expansion settings.
+        Directory.CreateDirectory(Path.Combine(_root, "modules", "era", "lua"));
+        LocalXiModule.Write(_root);
+        EraPresets.WriteModuleList(_root, GameEra.Classic75);
+        EraPresets.WriteModuleList(_root, GameEra.Modern);
+
+        Assert.Equal([LocalXiModule.Folder], File.ReadAllLines(Path.Combine(_root, EraPresets.ModuleListFile)).Where(l => l.Length > 0 && l[0] != '#'));
+    }
+
+    [Fact]
+    public void ModuleList_WritesLocalXisFixes()
+    {
+        LocalXiModule.Write(_root);
+        var script = File.ReadAllText(Path.Combine(_root, "modules", LocalXiModule.Folder, "fixes.lua"));
+        Assert.Contains("xi.soa.helpers.imprimaturGate = function(player, gateAmount)", script);
+        Assert.Contains("m:addOverride('xi.server.onServerStart'", script);
     }
 
     [Fact]
@@ -96,7 +117,7 @@ public class EraPresetTests : IDisposable
     {
         Directory.CreateDirectory(Path.Combine(_root, "modules", "era", "lua"));
         LocalXiModule.Write(_root);
-        EraPresets.WriteModuleList(_root);
+        EraPresets.WriteModuleList(_root, GameEra.Classic75);
 
         Assert.Equal(["era/lua", LocalXiModule.Folder], File.ReadAllLines(Path.Combine(_root, EraPresets.ModuleListFile)).Where(l => l.Length > 0 && l[0] != '#'));
         var script = File.ReadAllText(Path.Combine(_root, "modules", LocalXiModule.Folder, "dual_wield.lua"));

@@ -1,5 +1,19 @@
 # Testing status
 
+## Update batch 3 (December 2026, Windows 10 22H2)
+
+- **Unit tests** (`dotnet test`, 192 tests), adding the PlayOnline sound file decoder (4-bit ADPCM blocks, its
+  prediction filters, loop points and the WAV it can write).
+- **The PlayOnline Viewer's sounds**: all eleven requested effects (se000002, 03, 11, 57, 65, 67, 97, 98, 99, 101,
+  102) decoded from this PC's Viewer as 48 kHz stereo, 0.3 to 8.8 seconds long, with no clipping; se000067 loops
+  from its own loop point. Heard in the launcher, including the Play sequence with a real server start.
+- **Play, end to end** (the build on the pull request): all five server parts started (the map server in 57
+  seconds, loading every zone), and the December 2026 client got through character select into Windurst Walls,
+  with no Lua errors at login. The login server's "incorrect client version" line is only a note: the client is
+  newer than the pinned version, which VER_LOCK 2 allows.
+- **On screen** (the playtest copy): the PlayOnline theme on the Themes and Play pages (gradients on the window,
+  sidebar, cards, menu selection and Play button; shadowed text), and the new sounds checkbox.
+
 ## 0.3.0 batch 3 (December 2026, Windows 10 22H2)
 
 - **Unit tests** (`dotnet test`, 178 tests), adding the December default theme (and that a saved choice wins over
@@ -37,7 +51,8 @@
   turning it off removed exactly its listings.
 - **Still to check in game**: Dual Wield (tick it on the Modifiers page while offline, equip two one-handed
   weapons), xiv1ui, a custom addon, 60 fps and draw distance from the Settings page, buying from and selling to
-  the bot, a guild shop that never runs out, a regional vendor, Treasure Hunter, and an EU or JP PlayOnline install
+  the bot, a guild shop that never runs out, a regional vendor, Treasure Hunter, player HP and MP from the HP, MP and TP
+  settings (log in twice and zone, checking the HP stays the same), and an EU or JP PlayOnline install
   (none here to test with).
 
 ## Verified (October 2026, Windows 10 22H2)

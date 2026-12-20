@@ -9,7 +9,7 @@
             </DockPanel>
         </Border>
 
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <ScrollViewer Style="{StaticResource PageScroll}">
             <StackPanel>
                 <TextBlock Text="Auction House Bot" Style="{StaticResource PageTitle}" />
 

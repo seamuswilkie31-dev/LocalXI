@@ -14,7 +14,7 @@ public sealed partial class CreditsViewModel(MainViewModel main) : PageViewModel
 {
     public IReadOnlyList<CreditEntry> Team { get; } =
     [
-        new("River", "Lead Product Engineer for LocalXI"),
+        new("River", "Lead Product Manager for LocalXI"),
         new("Seamus", "Compiling and shipping builds"),
         new("Claude Opus (Anthropic)", "Programming"),
     ];
@@ -22,6 +22,13 @@ public sealed partial class CreditsViewModel(MainViewModel main) : PageViewModel
     /// <summary>The fan art shown on the Play page, and the mascot the app icon is made from.</summary>
     public IReadOnlyList<CreditEntry> Art { get; } =
         MascotArt.All.Select(art => new CreditEntry(art.Artist, art.File == "localximascot.png" ? "The LocalXI mascot (also the app icon)" : "Play page art")).ToList();
+
+    /// <summary>Players who reported a bug that we then fixed.</summary>
+    public IReadOnlyList<CreditEntry> BugReporters { get; } =
+    [
+        new("The Tricky Ginger", "For making us aware of a fatal error in the launch process"),
+        new("Alicat and Dukah", "For making us aware of progression halts in Life on the Frontier, group 2 merit points that couldn't be spent, and boats not appearing in Mhaura or Selbina"),
+    ];
 
     public IReadOnlyList<CreditEntry> Server { get; } =
     [

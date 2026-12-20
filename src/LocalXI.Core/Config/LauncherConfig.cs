@@ -72,6 +72,7 @@ public enum LauncherTheme
     Default,
     Christmas,
     Halloween,
+    PlayOnline,
 }
 
 public sealed class AppearanceSettings
@@ -80,6 +81,12 @@ public sealed class AppearanceSettings
 
     /// <summary>Snow falling over the launcher window.</summary>
     public bool Snow { get; set; }
+
+    /// <summary>
+    /// The PlayOnline Viewer's sound effects on the launcher's menus, checkboxes and Play button, read from the player's
+    /// own PlayOnline install. Silent when the Viewer isn't found.
+    /// </summary>
+    public bool PlayOnlineSounds { get; set; } = true;
 
     /// <summary>
     /// The user has picked a theme or turned the snow on or off on the Themes page. Until then the launcher dresses
@@ -215,8 +222,12 @@ public sealed class ServerOptions
     /// <summary>Combat EXP multiplier for the whole world (LandSandBoat has no per-character rate).</summary>
     public double ExpRate { get; set; } = 1.0;
 
-    /// <summary>Load zones on demand: much faster start-up and less memory for small groups.</summary>
-    public bool LazyZones { get; set; } = true;
+    /// <summary>
+    /// Load zones on demand in a modern world: much faster start-up and less memory. Off by default: the
+    /// server sets boats up only for zones loaded at start-up, so with this on no ferry ever runs. (It replaces
+    /// "lazyZones", which was on by default, so every world starts with it off again.)
+    /// </summary>
+    public bool LoadZonesOnDemand { get; set; }
 
     /// <summary>Let clients older than the server's expected version log in (they may see glitches).</summary>
     public bool AllowOlderClients { get; set; }
@@ -340,6 +351,20 @@ public sealed class WorldRules
 
     /// <summary>Full Speed Ahead! (the raptor ride for the chocobo mount): more time and a slower-tiring raptor.</summary>
     public bool EasyFullSpeedAhead { get; set; }
+
+    // Strength, in percent of normal. HP and MP for monsters, notorious monsters and trusts, and TP gain for all but
+    // notorious monsters, are LandSandBoat settings (map.lua); player HP and MP are LocalXI's world rules module.
+    public int MonsterHpPercent { get; set; } = 100;
+    public int MonsterMpPercent { get; set; } = 100;
+    public int MonsterTpPercent { get; set; } = 100;
+    public int NmHpPercent { get; set; } = 100;
+    public int NmMpPercent { get; set; } = 100;
+    public int TrustHpPercent { get; set; } = 100;
+    public int TrustMpPercent { get; set; } = 100;
+    public int TrustTpPercent { get; set; } = 100;
+    public int PlayerHpPercent { get; set; } = 100;
+    public int PlayerMpPercent { get; set; } = 100;
+    public int PlayerTpPercent { get; set; } = 100;
 }
 
 /// <summary>Updates LocalXI makes when a newer LocalXI release pins newer versions of what it downloads.</summary>

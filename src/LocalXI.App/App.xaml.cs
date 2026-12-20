@@ -1,4 +1,8 @@
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using LocalXI.App.Audio;
 using System.Windows.Threading;
 using LocalXI.App.ViewModels;
 using LocalXI.Core;
@@ -35,16 +39,37 @@ public partial class App : Application
         _launcher = launcher;
         DispatcherUnhandledException += OnUnhandledException;
 
+        ViewerSounds.Initialize(() => launcher.Config);
+        EventManager.RegisterClassHandler(typeof(RadioButton), UIElement.MouseEnterEvent, new MouseEventHandler((sender, _) =>
+        {
+            if (IsNavItem(sender))
+            {
+                ViewerSounds.PlayMenuHover();
+            }
+        }));
+        EventManager.RegisterClassHandler(typeof(RadioButton), ButtonBase.ClickEvent, new RoutedEventHandler((sender, _) =>
+        {
+            if (IsNavItem(sender))
+            {
+                ViewerSounds.PlayMenuClick();
+            }
+        }));
+
         var window = new MainWindow { DataContext = new MainViewModel(launcher) };
+        window.ContentRendered += (_, _) => ViewerSounds.PlayOnce(ViewerSounds.Startup);
         MainWindow = window;
         window.Show();
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
+        ViewerSounds.Close();
         _singleInstance?.Dispose();
         base.OnExit(e);
     }
+
+    /// <summary>The left menu's buttons sound as the PlayOnline Viewer's did: one sound on hover, another on click.</summary>
+    private static bool IsNavItem(object sender) => sender is RadioButton { GroupName: "nav", IsEnabled: true };
 
     private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {

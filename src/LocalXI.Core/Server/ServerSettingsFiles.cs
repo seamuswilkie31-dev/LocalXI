@@ -211,6 +211,12 @@ public static class ServerTuning
     /// <summary>map.lua SUBJOB_RATIO: 1 half the main job's level (retail), 2 two thirds, 3 the same level.</summary>
     public static readonly IReadOnlyList<int> SubJobRatios = [1, 2, 3];
 
+    /// <summary>HP and MP offered, in percent of normal (LandSandBoat's range is 10% to 200%).</summary>
+    public static readonly IReadOnlyList<int> HpMpPercents = [10, 25, 50, 75, 100, 125, 150, 175, 200];
+
+    /// <summary>TP gain offered, in percent of normal.</summary>
+    public static readonly IReadOnlyList<int> TpPercents = [25, 50, 75, 100, 125, 150, 200, 300];
+
     public static IReadOnlyDictionary<string, string> Settings(ServerOptions options)
     {
         var settings = new Dictionary<string, string>();
@@ -238,6 +244,28 @@ public static class ServerTuning
             settings["XI_MAIN_CHEST_MIN_ILLUSION_TIME"] = min;
             settings["XI_MAIN_CHEST_MAX_ILLUSION_TIME"] = max;
         }
+
+        // HP, MP and TP gain. LandSandBoat takes HP and MP from 0.1 to 2.0 times normal.
+        var rules = options.Rules;
+        void Multiplier(string key, int value, int low, int high)
+        {
+            var clamped = Math.Clamp(value, low, high);
+            if (clamped != 100)
+            {
+                settings[$"XI_MAP_{key}"] = (clamped / 100.0).ToString("0.##", CultureInfo.InvariantCulture);
+            }
+        }
+
+        Multiplier("MOB_HP_MULTIPLIER", rules.MonsterHpPercent, 10, 200);
+        Multiplier("MOB_MP_MULTIPLIER", rules.MonsterMpPercent, 10, 200);
+        Multiplier("NM_HP_MULTIPLIER", rules.NmHpPercent, 10, 200);
+        Multiplier("NM_MP_MULTIPLIER", rules.NmMpPercent, 10, 200);
+        Multiplier("ALTER_EGO_HP_MULTIPLIER", rules.TrustHpPercent, 10, 200);
+        Multiplier("ALTER_EGO_MP_MULTIPLIER", rules.TrustMpPercent, 10, 200);
+        Multiplier("MOB_TP_MULTIPLIER", rules.MonsterTpPercent, 10, 500);
+        Multiplier("TRUST_TP_MULTIPLIER", rules.TrustTpPercent, 10, 500);
+        Multiplier("FELLOW_TP_MULTIPLIER", rules.TrustTpPercent, 10, 500);
+        Multiplier("PLAYER_TP_MULTIPLIER", rules.PlayerTpPercent, 10, 500);
 
         return settings;
     }
