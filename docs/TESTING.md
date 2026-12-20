@@ -37,7 +37,8 @@
   turning it off removed exactly its listings.
 - **Still to check in game**: Dual Wield (tick it on the Modifiers page while offline, equip two one-handed
   weapons), xiv1ui, a custom addon, 60 fps and draw distance from the Settings page, buying from and selling to
-  the bot, a guild shop that never runs out, a regional vendor, Treasure Hunter, and an EU or JP PlayOnline install
+  the bot, a guild shop that never runs out, a regional vendor, Treasure Hunter, player HP and MP from the HP, MP and TP
+  settings (log in twice and zone, checking the HP stays the same), and an EU or JP PlayOnline install
   (none here to test with).
 
 ## Verified (October 2026, Windows 10 22H2)

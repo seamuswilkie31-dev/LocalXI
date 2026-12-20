@@ -1,7 +1,7 @@
 <UserControl x:Class="LocalXI.App.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <ScrollViewer Style="{StaticResource PageScroll}">
         <StackPanel>
             <DockPanel Margin="0,0,0,16">
                 <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="Save settings" Command="{Binding SaveCommand}" VerticalAlignment="Center" />
@@ -236,9 +236,63 @@
                         </StackPanel>
                     </WrapPanel>
                     <CheckBox Content="Regional vendors always sell (whoever holds their region in Conquest)" IsChecked="{Binding RegionalVendorsAlwaysOpen}" Margin="0,4,0,6" />
-                    <CheckBox Content="Easier Full Speed Ahead! (the chocobo license raptor ride for Mapitoto): twice the time, and the raptor tires half as fast" IsChecked="{Binding EasyFullSpeedAhead}" />
+                    <CheckBox IsChecked="{Binding EasyFullSpeedAhead}">
+                        <TextBlock Text="Easier Full Speed Ahead! (the chocobo license raptor ride for Mapitoto): twice the time, and the raptor tires half as fast" TextWrapping="Wrap" />
+                    </CheckBox>
                     <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" TextWrapping="Wrap"
                                Text="Notorious monster settings cover the ones that pop in place of an ordinary monster; ones with a fixed timer or a trigger item keep their own. The coffer wait is how long other coffers and chests in an area stay empty after one is opened. Guild stock covers the crafting guild shops, so solo players never have to wait for other players to sell to them." />
+
+                    <TextBlock Text="HP, MP and TP" Style="{StaticResource SectionTitle}" Margin="0,18,0,6" />
+                    <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,8"
+                               Text="Maximum HP and MP, and how fast TP builds, in percent of normal. Lower monster HP or higher player HP makes fights easier for a small group." />
+                    <Grid HorizontalAlignment="Left">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.Resources>
+                            <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+                                <Setter Property="Width" Value="150" />
+                                <Setter Property="Margin" Value="0,0,12,8" />
+                                <Setter Property="DisplayMemberPath" Value="Label" />
+                            </Style>
+                        </Grid.Resources>
+
+                        <TextBlock Grid.Column="1" Text="Maximum HP" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+                        <TextBlock Grid.Column="2" Text="Maximum MP" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+                        <TextBlock Grid.Column="3" Text="TP gain" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+
+                        <TextBlock Grid.Row="1" Text="Monsters" VerticalAlignment="Center" Margin="0,0,0,8" />
+                        <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding HpMpPercents}" SelectedItem="{Binding SelectedMonsterHp}" />
+                        <ComboBox Grid.Row="1" Grid.Column="2" ItemsSource="{Binding HpMpPercents}" SelectedItem="{Binding SelectedMonsterMp}" />
+                        <ComboBox Grid.Row="1" Grid.Column="3" ItemsSource="{Binding TpPercents}" SelectedItem="{Binding SelectedMonsterTp}" />
+
+                        <TextBlock Grid.Row="2" Text="Notorious monsters" VerticalAlignment="Center" Margin="0,0,0,8" />
+                        <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding HpMpPercents}" SelectedItem="{Binding SelectedNmHp}" />
+                        <ComboBox Grid.Row="2" Grid.Column="2" ItemsSource="{Binding HpMpPercents}" SelectedItem="{Binding SelectedNmMp}" />
+                        <TextBlock Grid.Row="2" Grid.Column="3" Text="Same as monsters" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="4,0,0,8" />
+
+                        <TextBlock Grid.Row="3" Text="Trusts" VerticalAlignment="Center" Margin="0,0,0,8" />
+                        <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding HpMpPercents}" SelectedItem="{Binding SelectedTrustHp}" />
+                        <ComboBox Grid.Row="3" Grid.Column="2" ItemsSource="{Binding HpMpPercents}" SelectedItem="{Binding SelectedTrustMp}" />
+                        <ComboBox Grid.Row="3" Grid.Column="3" ItemsSource="{Binding TpPercents}" SelectedItem="{Binding SelectedTrustTp}" />
+
+                        <TextBlock Grid.Row="4" Text="Players" VerticalAlignment="Center" Margin="0,0,0,8" />
+                        <ComboBox Grid.Row="4" Grid.Column="1" ItemsSource="{Binding HpMpPercents}" SelectedItem="{Binding SelectedPlayerHp}" />
+                        <ComboBox Grid.Row="4" Grid.Column="2" ItemsSource="{Binding HpMpPercents}" SelectedItem="{Binding SelectedPlayerMp}" />
+                        <ComboBox Grid.Row="4" Grid.Column="3" ItemsSource="{Binding TpPercents}" SelectedItem="{Binding SelectedPlayerTp}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0" TextWrapping="Wrap"
+                               Text="Trusts also covers adventuring fellows. Player HP and MP change when each character logs in. All apply the next time the server starts." />
 
                     <TextBlock Text="Seasonal events" Style="{StaticResource SectionTitle}" Margin="0,18,0,6" />
                     <ItemsControl ItemsSource="{Binding EventRows}">

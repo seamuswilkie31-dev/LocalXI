@@ -144,6 +144,14 @@
         </Setter>
     </Style>
 
+    <!-- A page's own scroll viewer: it reaches into the page's right margin, so the scroll bar sits in that free space
+         instead of against the cards, which keep a small gap from it. -->
+    <Style x:Key="PageScroll" TargetType="ScrollViewer">
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="Margin" Value="0,0,-26,0" />
+        <Setter Property="Padding" Value="0,0,9,0" />
+    </Style>
+
     <Style x:Key="LogBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
         <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
         <Setter Property="FontSize" Value="12" />

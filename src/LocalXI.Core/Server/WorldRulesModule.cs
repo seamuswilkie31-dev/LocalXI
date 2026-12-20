@@ -30,7 +30,9 @@ public static class WorldRulesModule
         var treasureHunter = Math.Clamp(rules.TreasureHunterBonus, 0, 10);
         var fsa = rules.EasyFullSpeedAhead;
         var respawn = Math.Clamp(rules.RespawnPercent, 1, 100);
-        if (!guilds && !vendors && treasureHunter == 0 && !fsa && respawn == 100)
+        var playerHp = Math.Clamp(rules.PlayerHpPercent, 10, 200) - 100;
+        var playerMp = Math.Clamp(rules.PlayerMpPercent, 10, 200) - 100;
+        if (!guilds && !vendors && treasureHunter == 0 && !fsa && respawn == 100 && playerHp == 0 && playerMp == 0)
         {
             return null;
         }
@@ -71,12 +73,26 @@ public static class WorldRulesModule
         // none makes LandSandBoat log an error).
         lines.Add("");
         lines.Add($"local treasureHunterBonus = {treasureHunter}");
+        lines.Add($"local playerHpBonus = {playerHp}");
+        lines.Add($"local playerMpBonus = {playerMp}");
         lines.Add("");
-        lines.Add("-- Every character's Treasure Hunter goes up by the bonus when they log in (not on zoning, which keeps it).");
+        lines.Add("-- Every character's Treasure Hunter goes up by the bonus, and their maximum HP and MP change by the percentages");
+        lines.Add("-- from Settings. A local variable marks the character as done: both last as long as the character's server");
+        lines.Add("-- object, so the bonuses are added once whether or not zoning keeps it.");
         lines.Add("m:addOverride('xi.player.onGameIn', function(player, firstLogin, zoning)");
         lines.Add("    super(player, firstLogin, zoning)");
-        lines.Add("    if not zoning and treasureHunterBonus > 0 then");
+        lines.Add("    if player:getLocalVar('[LocalXI]WorldRules') ~= 0 then");
+        lines.Add("        return");
+        lines.Add("    end");
+        lines.Add("");
+        lines.Add("    player:setLocalVar('[LocalXI]WorldRules', 1)");
+        lines.Add("    if treasureHunterBonus > 0 then");
         lines.Add("        player:addMod(xi.mod.TREASURE_HUNTER, treasureHunterBonus)");
+        lines.Add("    end");
+        lines.Add("    if playerHpBonus ~= 0 or playerMpBonus ~= 0 then");
+        lines.Add("        player:addMod(xi.mod.HPP, playerHpBonus)");
+        lines.Add("        player:addMod(xi.mod.MPP, playerMpBonus)");
+        lines.Add("        player:updateHealth()");
         lines.Add("    end");
         lines.Add("end)");
 

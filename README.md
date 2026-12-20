@@ -177,6 +177,8 @@ Controller), which makes them act like an Xbox controller.
 - **Guild shops** that restock fully every game day, or never run out
 - **Regional vendors** that sell whoever holds their region in Conquest
 - **Easier Full Speed Ahead!**, the raptor ride for Mapitoto's chocobo license: twice the time, half the tiring
+- **HP, MP and TP**: maximum HP and MP for monsters, notorious monsters, trusts and players (10% to 200%), and
+  how fast monsters, trusts and players build TP (25% to 300%)
 
 The EXP rate on the Modifiers page now goes up to ×10.
 

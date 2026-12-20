@@ -340,6 +340,20 @@ public sealed class WorldRules
 
     /// <summary>Full Speed Ahead! (the raptor ride for the chocobo mount): more time and a slower-tiring raptor.</summary>
     public bool EasyFullSpeedAhead { get; set; }
+
+    // Strength, in percent of normal. HP and MP for monsters, notorious monsters and trusts, and TP gain for all but
+    // notorious monsters, are LandSandBoat settings (map.lua); player HP and MP are LocalXI's world rules module.
+    public int MonsterHpPercent { get; set; } = 100;
+    public int MonsterMpPercent { get; set; } = 100;
+    public int MonsterTpPercent { get; set; } = 100;
+    public int NmHpPercent { get; set; } = 100;
+    public int NmMpPercent { get; set; } = 100;
+    public int TrustHpPercent { get; set; } = 100;
+    public int TrustMpPercent { get; set; } = 100;
+    public int TrustTpPercent { get; set; } = 100;
+    public int PlayerHpPercent { get; set; } = 100;
+    public int PlayerMpPercent { get; set; } = 100;
+    public int PlayerTpPercent { get; set; } = 100;
 }
 
 /// <summary>Updates LocalXI makes when a newer LocalXI release pins newer versions of what it downloads.</summary>

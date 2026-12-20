@@ -284,6 +284,45 @@ public sealed partial class SettingsViewModel(MainViewModel main) : PageViewMode
     [ObservableProperty]
     private GuildRestockOption? _selectedGuildRestock;
 
+    public IReadOnlyList<NumberOption> HpMpPercents { get; } =
+        ServerTuning.HpMpPercents.Select(p => new NumberOption(p, p == 100 ? "Normal (100%)" : $"{p}%")).ToList();
+
+    public IReadOnlyList<NumberOption> TpPercents { get; } =
+        ServerTuning.TpPercents.Select(p => new NumberOption(p, p == 100 ? "Normal (100%)" : $"{p}%")).ToList();
+
+    [ObservableProperty]
+    private NumberOption? _selectedMonsterHp;
+
+    [ObservableProperty]
+    private NumberOption? _selectedMonsterMp;
+
+    [ObservableProperty]
+    private NumberOption? _selectedMonsterTp;
+
+    [ObservableProperty]
+    private NumberOption? _selectedNmHp;
+
+    [ObservableProperty]
+    private NumberOption? _selectedNmMp;
+
+    [ObservableProperty]
+    private NumberOption? _selectedTrustHp;
+
+    [ObservableProperty]
+    private NumberOption? _selectedTrustMp;
+
+    [ObservableProperty]
+    private NumberOption? _selectedTrustTp;
+
+    [ObservableProperty]
+    private NumberOption? _selectedPlayerHp;
+
+    [ObservableProperty]
+    private NumberOption? _selectedPlayerMp;
+
+    [ObservableProperty]
+    private NumberOption? _selectedPlayerTp;
+
     [ObservableProperty]
     private bool _regionalVendorsAlwaysOpen;
 
@@ -310,6 +349,17 @@ public sealed partial class SettingsViewModel(MainViewModel main) : PageViewMode
         SelectedGuildRestock = Pick(GuildRestocks, o => o.Mode == rules.GuildRestock);
         RegionalVendorsAlwaysOpen = rules.RegionalVendorsAlwaysOpen;
         EasyFullSpeedAhead = rules.EasyFullSpeedAhead;
+        SelectedMonsterHp = Pick(HpMpPercents, o => o.Value == rules.MonsterHpPercent);
+        SelectedMonsterMp = Pick(HpMpPercents, o => o.Value == rules.MonsterMpPercent);
+        SelectedMonsterTp = Pick(TpPercents, o => o.Value == rules.MonsterTpPercent);
+        SelectedNmHp = Pick(HpMpPercents, o => o.Value == rules.NmHpPercent);
+        SelectedNmMp = Pick(HpMpPercents, o => o.Value == rules.NmMpPercent);
+        SelectedTrustHp = Pick(HpMpPercents, o => o.Value == rules.TrustHpPercent);
+        SelectedTrustMp = Pick(HpMpPercents, o => o.Value == rules.TrustMpPercent);
+        SelectedTrustTp = Pick(TpPercents, o => o.Value == rules.TrustTpPercent);
+        SelectedPlayerHp = Pick(HpMpPercents, o => o.Value == rules.PlayerHpPercent);
+        SelectedPlayerMp = Pick(HpMpPercents, o => o.Value == rules.PlayerMpPercent);
+        SelectedPlayerTp = Pick(TpPercents, o => o.Value == rules.PlayerTpPercent);
     }
 
     private WorldRules SaveWorldRules() => new()
@@ -328,6 +378,17 @@ public sealed partial class SettingsViewModel(MainViewModel main) : PageViewMode
         GuildRestock = SelectedGuildRestock?.Mode ?? GuildRestock.Normal,
         RegionalVendorsAlwaysOpen = RegionalVendorsAlwaysOpen,
         EasyFullSpeedAhead = EasyFullSpeedAhead,
+        MonsterHpPercent = SelectedMonsterHp?.Value ?? 100,
+        MonsterMpPercent = SelectedMonsterMp?.Value ?? 100,
+        MonsterTpPercent = SelectedMonsterTp?.Value ?? 100,
+        NmHpPercent = SelectedNmHp?.Value ?? 100,
+        NmMpPercent = SelectedNmMp?.Value ?? 100,
+        TrustHpPercent = SelectedTrustHp?.Value ?? 100,
+        TrustMpPercent = SelectedTrustMp?.Value ?? 100,
+        TrustTpPercent = SelectedTrustTp?.Value ?? 100,
+        PlayerHpPercent = SelectedPlayerHp?.Value ?? 100,
+        PlayerMpPercent = SelectedPlayerMp?.Value ?? 100,
+        PlayerTpPercent = SelectedPlayerTp?.Value ?? 100,
     };
 
     [ObservableProperty]

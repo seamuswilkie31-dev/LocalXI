@@ -20,7 +20,7 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <ScrollViewer Style="{StaticResource PageScroll}">
         <StackPanel>
             <TextBlock Text="Credits" Style="{StaticResource PageTitle}" />
 
@@ -31,6 +31,9 @@
 
                     <TextBlock Text="Art from our community" Style="{StaticResource SectionTitle}" Margin="0,18,0,6" />
                     <ItemsControl ItemsSource="{Binding Art}" ItemTemplate="{StaticResource CreditRow}" />
+
+                    <TextBlock Text="Bug reporters" Style="{StaticResource SectionTitle}" Margin="0,18,0,6" />
+                    <ItemsControl ItemsSource="{Binding BugReporters}" ItemTemplate="{StaticResource CreditRow}" />
                 </StackPanel>
             </Border>
 
