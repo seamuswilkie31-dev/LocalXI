@@ -155,12 +155,12 @@
                                Text="Classic plays like the level-75 days: Zilart, Promathia, Aht Urhgan and Wings of the Goddess, with old-style rules. Modern is today's game. Switching reloads the game data the next time you press Play; characters are kept and backed up first." />
                     <CheckBox Content="Modern era: load zones on demand (faster start, less memory)" IsChecked="{Binding LazyZones}" Margin="0,0,0,2" />
                     <TextBlock Style="{StaticResource Hint}" Margin="28,0,0,8"
-                               Text="Classic always loads every zone at start-up, because many classic rules live in zone scripts." />
+                               TextWrapping="Wrap" Text="Boats and ferries (Selbina and Mhaura, Bibiki Bay, Aht Urhgan and others) don't run with this on: the server only sets them up for zones loaded at start-up. Classic always loads every zone at start-up, because many classic rules live in zone scripts." />
                     <CheckBox Content="Stop the server when I close the game (it keeps running while friends are online)" IsChecked="{Binding StopWhenGameCloses}" Margin="0,0,0,6" />
                     <CheckBox Content="Allow older game versions to log in (may cause visual glitches)" IsChecked="{Binding AllowOlderClients}" />
                     <CheckBox Content="Low memory mode: load zones only when someone enters them" IsChecked="{Binding LowMemory}" Margin="0,10,0,2" />
                     <TextBlock Style="{StaticResource Hint}" Margin="28,0,0,0" TextWrapping="Wrap"
-                               Text="For PCs with 8 GB of memory or less. The world server then starts at about 120 MB instead of nearly 3 GB, growing a little as players visit zones. The catch, in classic mode: the old-style rules kept in zone scripts (some notorious monster timers, shop stock and fame checks) don't apply, because those zones aren't loaded when the rules are. Modern worlds already load zones this way." />
+                               Text="For PCs with 8 GB of memory or less. The world server then starts at about 120 MB instead of nearly 3 GB, growing a little as players visit zones. The catches: boats and ferries don't run, and in classic mode the old-style rules kept in zone scripts (some notorious monster timers, shop stock and fame checks) don't apply, because those zones aren't loaded when the rules are." />
 
                     <TextBlock Text="Your world" Style="{StaticResource SectionTitle}" Margin="0,18,0,6" />
                     <WrapPanel>

@@ -69,23 +69,26 @@ public static class EraPresets
     public static bool AllowsLazyZones(GameEra era) => era != GameEra.Classic75;
 
     /// <summary>
-    /// The modules LandSandBoat loads at start-up: era/lua and LocalXI's own module, when the server has them. era/lua
-    /// is always listed: each of its overrides only applies when the expansion it reverts is disabled, so in a modern
-    /// world it does nothing.
+    /// The modules LandSandBoat loads at start-up: LocalXI's own module, and in classic mode era/lua, when the server
+    /// has them. era/lua is classic only: its Lua overrides switch themselves off in a modern world, but listing any
+    /// part of the era module also applies its data files (modules/era/data: classic merit limits and base stats),
+    /// which don't, so modern players got Treasures of Aht Urhgan merit caps.
     /// </summary>
-    public static void WriteModuleList(string serverDir)
+    public static void WriteModuleList(string serverDir, GameEra era)
     {
         var modules = Path.Combine(serverDir, "modules");
-        var entries = new[] { "era/lua", LocalXiModule.Folder }.Where(e => Directory.Exists(Path.Combine(modules, e))).ToList();
-        if (entries.Count == 0)
+        if (!Directory.Exists(modules))
         {
             return;
         }
 
+        var wanted = era == GameEra.Classic75 ? new[] { "era/lua", LocalXiModule.Folder } : [LocalXiModule.Folder];
+        var entries = wanted.Where(e => Directory.Exists(Path.Combine(modules, e))).ToList();
+
         File.WriteAllLines(Path.Combine(serverDir, ModuleListFile),
         [
             "# Written by LocalXI each time the server starts; changes here are overwritten.",
-            "# era/lua overrides switch themselves on and off from the ENABLE_* expansion settings.",
+            "# era/lua (classic mode only) brings classic rules and data; its overrides follow the ENABLE_* expansion settings.",
             .. entries,
             "",
         ]);

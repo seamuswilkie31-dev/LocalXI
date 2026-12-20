@@ -215,8 +215,12 @@ public sealed class ServerOptions
     /// <summary>Combat EXP multiplier for the whole world (LandSandBoat has no per-character rate).</summary>
     public double ExpRate { get; set; } = 1.0;
 
-    /// <summary>Load zones on demand: much faster start-up and less memory for small groups.</summary>
-    public bool LazyZones { get; set; } = true;
+    /// <summary>
+    /// Load zones on demand in a modern world: much faster start-up and less memory. Off by default: the
+    /// server sets boats up only for zones loaded at start-up, so with this on no ferry ever runs. (It replaces
+    /// "lazyZones", which was on by default, so every world starts with it off again.)
+    /// </summary>
+    public bool LoadZonesOnDemand { get; set; }
 
     /// <summary>Let clients older than the server's expected version log in (they may see glitches).</summary>
     public bool AllowOlderClients { get; set; }

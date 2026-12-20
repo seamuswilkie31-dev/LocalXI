@@ -429,7 +429,7 @@ public sealed partial class SettingsViewModel(MainViewModel main) : PageViewMode
         Fps60 = config.Addons.Fps60;
         ShowOnDiscord = config.ShowOnDiscord;
         Era = config.Server.Era;
-        LazyZones = config.Server.LazyZones;
+        LazyZones = config.Server.LoadZonesOnDemand;
         ServerName = config.Server.ServerName ?? "";
         WelcomeMessage = config.Server.WelcomeMessage ?? "";
         SelectedSpeed = Speeds.FirstOrDefault(o => o.Value == config.Server.SpeedPercent) ?? Speeds[0];
@@ -546,7 +546,7 @@ public sealed partial class SettingsViewModel(MainViewModel main) : PageViewMode
         config.UseAshita = UseAshita;
         var eraChanged = Era != config.Server.Era;
         config.Server.Era = Era;
-        config.Server.LazyZones = LazyZones;
+        config.Server.LoadZonesOnDemand = LazyZones;
         config.Server.ServerName = ServerSettingsFiles.CleanServerName(ServerName);
         config.Server.WelcomeMessage = string.IsNullOrWhiteSpace(WelcomeMessage) ? null : WelcomeMessage.Trim();
         config.Server.SpeedPercent = SelectedSpeed?.Value ?? 100;

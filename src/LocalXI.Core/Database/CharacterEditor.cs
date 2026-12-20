@@ -243,6 +243,25 @@ public sealed class CharacterEditor(GameDatabase database)
         update.Parameters.AddWithValue("@id", charId);
         await update.ExecuteNonQueryAsync(cancellationToken);
 
+        // A character raised to 75 here skipped the limit break quests, and so the Limit Breaker that merit mode needs.
+        if (highest >= 75)
+        {
+            byte[]? keyItems;
+            await using (var read = new MySqlCommand("SELECT keyitems FROM chars WHERE charid = @id", connection, transaction))
+            {
+                read.Parameters.AddWithValue("@id", charId);
+                keyItems = await read.ExecuteScalarAsync(cancellationToken) as byte[];
+            }
+
+            if (!KeyItemBlob.Has(keyItems, LimitBreaker))
+            {
+                await using var write = new MySqlCommand("UPDATE chars SET keyitems = @keyitems WHERE charid = @id", connection, transaction);
+                write.Parameters.AddWithValue("@keyitems", KeyItemBlob.Set(keyItems, [LimitBreaker], owned: true));
+                write.Parameters.AddWithValue("@id", charId);
+                await write.ExecuteNonQueryAsync(cancellationToken);
+            }
+        }
+
         if (expResets.Count > 0)
         {
             await using var exp = new MySqlCommand($"UPDATE char_exp SET {string.Join(", ", expResets)} WHERE charid = @id", connection, transaction);
@@ -409,6 +428,9 @@ public sealed class CharacterEditor(GameDatabase database)
 
     /// <summary>xi.keyItem.CHOCOBO_LICENSE: lets a character hire a chocobo, so it goes with the mounts.</summary>
     public const int ChocoboLicense = 138;
+
+    /// <summary>xi.keyItem.LIMIT_BREAKER: with a level-75 job, lets a character switch to merit mode (limit points).</summary>
+    public const int LimitBreaker = 606;
 
     /// <param name="keyItemSets">Every map's and mount's key item id, from <see cref="GameCatalog"/>.</param>
     public async Task<AbilityUnlocks> GetAbilityUnlocksAsync(uint charId, KeyItemSets keyItemSets, CancellationToken cancellationToken = default)

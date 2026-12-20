@@ -19,9 +19,10 @@ friend's world. Your characters are saved on your PC and can be carried to anoth
 - Your own FINAL FANTASY XI install (see below), updated to at least the version the sidebar names (for this
   build, 30261006_0, from 6 October 2026)
 - About 2 GB of disk space for LocalXI, plus the game
-- Memory: 8 GB is enough to join a friend; **16 GB recommended to host or play solo** (the classic-era server
-  keeps every zone loaded, about 3 GB on its own). With 8 GB or less, turn on **Settings → Server → Low memory
-  mode**: the server then starts at about 120 MB (some classic rules kept in zone scripts don't apply then)
+- Memory: 8 GB is enough to join a friend; **16 GB recommended to host or play solo** (the server keeps every
+  zone loaded, about 3 GB on its own). With 8 GB or less, turn on **Settings → Server → Low memory
+  mode**: the server then starts at about 120 MB (boats and ferries don't run then, and some classic rules
+  kept in zone scripts don't apply)
 
 ## You bring the game
 
@@ -217,7 +218,8 @@ at all: the **Harvest Festival** (October 20 to November 1), the **Starlight Cel
 
 What each looks like in LandSandBoat: the Starlight Celebration decorates the three nations' cities and adds its
 event NPCs; the Harvest Festival only dresses some city NPCs in Halloween costumes and turns on trading treats to
-them, so it is easy to miss. With zones loaded on demand (modern era, or low memory mode), a city's Starlight
+them, so it is easy to miss. With zones loaded on demand (low memory mode, or the
+modern-era option), a city's Starlight
 decorations appear the first time someone enters it.
 
 ## Linux and Steam Deck
@@ -235,6 +237,9 @@ and what to report.
 | Friends can't connect | Network → **Allow friends through Windows Firewall**. Check you're both in the same Radmin network and that the host picked the Radmin address. Friends can use **Test connection**. |
 | The game closes as soon as it starts (the loader window says "Closing...") | LocalXI shows what it found and copies Ashita's log for that launch to the Logs page, including how far the game's start-up got (window, Direct3D 8, graphics device, input), and leaves the server running for another try. Check, in order: **Turn on DirectPlay** on the Play page if it's shown; Settings → Display → **Windowed**; untick **Start the game through Ashita** to see whether Ashita is the cause; update the graphics driver. If it keeps happening, send the Logs page. |
 | The map server stops at "loading items" with "No mapping for the Unicode character exists in the target multi-byte code page" | Fixed in LocalXI 0.3.1: it happened when Windows' *language for non-Unicode programs* is Japanese, Chinese, Korean, Greek and others, as 44 item names have symbols (♂, ♀, ♪). LocalXI now tells the server programs to use UTF-8 for those names. On older versions, Windows' *Beta: Use Unicode UTF-8 for worldwide language support* option (Region → Administrative → Change system locale) also works around it. |
+| No boat at Selbina, Mhaura or another port | Settings → Server: untick **Low memory mode** and **Modern era: load zones on demand**. LandSandBoat only sets boats up for zones loaded when the server starts. Newer LocalXI versions start with zone-on-demand off. |
+| Merits stop at 3 or 4 upgrades in a modern world, or merit mode can't be switched on | Update LocalXI: older versions gave modern worlds the classic (Treasures of Aht Urhgan) merit limits. Merit mode needs a level-75 job and the Limit Breaker key item, which LocalXI now gives on login to any character whose level cap is 75 or more. |
+| Brenton won't talk to you for Life on the Frontier (Adoulin mission 1-6) | Update LocalXI. LandSandBoat doesn't have Adoulin coalition assignments (imprimaturs) yet, so the mission could never start; LocalXI now lets it and the later imprimatur-gated missions through. |
 | "Ports are already in use" | Another FFXI server or launcher is running. Close it. |
 | The Windows key does nothing in game | Settings → Display → **Let the Windows key work while the game is open** (on by default; needs Ashita). Windows+Shift+Left/Right then moves the game to another monitor. |
 | An addon misbehaves or the game crashes after adding one | Untick it on the Addons page. Heavy HD texture packs can run the 32-bit game out of memory; try fewer packs. |
