@@ -6,8 +6,11 @@
   prediction filters, loop points and the WAV it can write).
 - **The PlayOnline Viewer's sounds**: all eleven requested effects (se000002, 03, 11, 57, 65, 67, 97, 98, 99, 101,
   102) decoded from this PC's Viewer as 48 kHz stereo, 0.3 to 8.8 seconds long, with no clipping; se000067 loops
-  from its own loop point. Still to check by ear: each sound in the launcher, and the Play sequence with a server
-  start.
+  from its own loop point. Heard in the launcher, including the Play sequence with a real server start.
+- **Play, end to end** (the build on the pull request): all five server parts started (the map server in 57
+  seconds, loading every zone), and the December 2026 client got through character select into Windurst Walls,
+  with no Lua errors at login. The login server's "incorrect client version" line is only a note: the client is
+  newer than the pinned version, which VER_LOCK 2 allows.
 - **On screen** (the playtest copy): the PlayOnline theme on the Themes and Play pages (gradients on the window,
   sidebar, cards, menu selection and Play button; shadowed text), and the new sounds checkbox.
 
