@@ -1,7 +1,6 @@
 <UserControl x:Class="LocalXI.App.Views.AddonsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             ButtonBase.Click="OnClick">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer Style="{StaticResource PageScroll}">
         <StackPanel>
             <DockPanel Margin="0,0,0,10">

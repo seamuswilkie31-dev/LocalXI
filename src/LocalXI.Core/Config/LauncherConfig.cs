@@ -89,6 +89,15 @@ public sealed class AppearanceSettings
     public bool PlayOnlineSounds { get; set; } = true;
 
     /// <summary>
+    /// The PlayOnline Viewer's background music, shuffled, from the player's own PlayOnline install. It fades out while the
+    /// game server runs.
+    /// </summary>
+    public bool PlayOnlineMusic { get; set; } = true;
+
+    /// <summary>The music's volume, 0 to 100.</summary>
+    public int MusicVolume { get; set; } = 50;
+
+    /// <summary>
     /// The user has picked a theme or turned the snow on or off on the Themes page. Until then the launcher dresses
     /// for the season: Christmas with snow in December.
     /// </summary>

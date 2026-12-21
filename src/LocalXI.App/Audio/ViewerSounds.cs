@@ -21,6 +21,8 @@ public static class ViewerSounds
     public const string Play = "se000057";
     public const string ServerStarting = "se000067";
     public const string ServerReady = "se000065";
+    public const string ServerStopped = "se000058";
+    public const string CreditsClick = "se000034";
     public static readonly string[] Checkbox = ["se000097", "se000098", "se000099", "se000101", "se000102"];
 
     private const int Rate = 48000;
@@ -73,11 +75,20 @@ public static class ViewerSounds
         }
     }
 
+    /// <summary>The Viewer's music folder (beside its sounds), or null when it isn't there.</summary>
+    public static string? MusicFolder =>
+        Folder is { } folder && Directory.GetParent(folder)?.Parent is { } system && Directory.Exists(Path.Combine(system.FullName, "bgm"))
+            ? Path.Combine(system.FullName, "bgm")
+            : null;
+
     private static bool Enabled => _config?.Invoke().Appearance.PlayOnlineSounds == true && Folder is not null;
 
     public static void PlayMenuHover() => Replace(ref _hover, MenuHover);
 
     public static void PlayMenuClick() => Replace(ref _click, MenuClick);
+
+    /// <summary>The Credits menu item has a sound of its own.</summary>
+    public static void PlayCreditsClick() => Replace(ref _click, CreditsClick);
 
     public static void PlayCheckbox() => PlayOnce(Checkbox[Random.Shared.Next(Checkbox.Length)]);
 
@@ -127,7 +138,8 @@ public static class ViewerSounds
         }
     });
 
-    private static MixingSampleProvider? Mixer()
+    /// <summary>The mixer every sound and the music play through; it opens the sound device the first time.</summary>
+    internal static MixingSampleProvider? Mixer()
     {
         lock (Gate)
         {

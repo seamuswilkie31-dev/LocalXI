@@ -87,43 +87,51 @@
 
             <!-- The latest blog post, said by a piece of fan art (a different one each time LocalXI opens). -->
             <!-- Laid out like the team's mockup: the bubble top left with its tail reaching for the art, the art filling
-                 the right of the card from top to bottom, the artist's credit bottom left. The bubble keeps the size it has
-                 in the usual window when the window is made wider, and only shrinks when it is made narrower. -->
-            <Border Style="{StaticResource Card}" Padding="34,0,20,0">
-                <Grid Height="270">
-                    <Grid.ColumnDefinitions>
-                        <!-- The bubble's column takes nearly all the room up to its usual width; the next one takes what is left. -->
-                        <ColumnDefinition Width="1000*" MaxWidth="486" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
-                    <Grid VerticalAlignment="Top" Margin="0,28,0,0">
+                 the right of the card from top to bottom, the artist's credit bottom left. The card keeps the size it has in
+                 the usual window (1080 wide) when the window is made wider, so the art stays beside the bubble; it only
+                 shrinks, bubble first, when the window is made narrower. -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <!-- The card takes nearly all the room up to its usual width; anything wider goes to the empty column. -->
+                    <ColumnDefinition Width="1000*" MaxWidth="770" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Card}" Padding="34,0,20,0">
+                    <Grid Height="270">
                         <Grid.ColumnDefinitions>
+                            <!-- The bubble's column takes nearly all the room up to its usual width; the next one takes what is left. -->
+                            <ColumnDefinition Width="1000*" MaxWidth="486" />
                             <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="36" />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Border Background="{DynamicResource InsetBrush}" CornerRadius="3" Padding="24,0" Height="122">
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="{Binding BlogTitle}" FontSize="19" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" />
-                                <TextBlock TextAlignment="Center" Margin="0,16,0,0" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap">
-                                    <Hyperlink Command="{Binding ReadBlogCommand}" Foreground="{DynamicResource GoldBrush}" TextDecorations="None">
-                                        <Run Text="Click here to read our latest blog!" />
-                                    </Hyperlink>
-                                </TextBlock>
-                            </StackPanel>
-                        </Border>
-                        <!-- The bubble's tail, from its upper right edge out towards the art. -->
-                        <Path Grid.Column="1" Fill="{DynamicResource InsetBrush}" Data="M0,8 L36,46 L0,62 Z" VerticalAlignment="Top" />
+    
+                        <Grid VerticalAlignment="Top" Margin="0,28,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="36" />
+                            </Grid.ColumnDefinitions>
+                            <Border Background="{DynamicResource InsetBrush}" CornerRadius="3" Padding="24,0" Height="122">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding BlogTitle}" FontSize="19" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" />
+                                    <TextBlock TextAlignment="Center" Margin="0,16,0,0" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap">
+                                        <Hyperlink Command="{Binding ReadBlogCommand}" Foreground="{DynamicResource GoldBrush}" TextDecorations="None">
+                                            <Run Text="Click here to read our latest blog!" />
+                                        </Hyperlink>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                            <!-- The bubble's tail, from its upper right edge out towards the art. -->
+                            <Path Grid.Column="1" Fill="{DynamicResource InsetBrush}" Data="M0,8 L36,46 L0,62 Z" VerticalAlignment="Top" />
+                        </Grid>
+    
+                        <TextBlock Grid.ColumnSpan="2" Text="{Binding Mascot.Credit}" Style="{StaticResource Hint}" FontSize="18"
+                                   VerticalAlignment="Bottom" Margin="0,0,0,22" />
+    
+                        <Image Grid.Column="2" Source="{Binding Mascot.Source}" Height="262" Margin="0,4,0,4"
+                               RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" ToolTip="{Binding Mascot.Credit}" />
                     </Grid>
-
-                    <TextBlock Grid.ColumnSpan="2" Text="{Binding Mascot.Credit}" Style="{StaticResource Hint}" FontSize="18"
-                               VerticalAlignment="Bottom" Margin="0,0,0,22" />
-
-                    <Image Grid.Column="2" Source="{Binding Mascot.Source}" Height="262" Margin="0,4,0,4"
-                           RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" ToolTip="{Binding Mascot.Credit}" />
-                </Grid>
-            </Border>
+                </Border>
+            </Grid>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

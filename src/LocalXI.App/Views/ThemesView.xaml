@@ -74,8 +74,17 @@
                                Text="Snow drifts down over the launcher with any theme. It is light on your computer and stops while LocalXI is minimised." />
                     <CheckBox Content="PlayOnline Viewer sounds" IsChecked="{Binding Sounds}" Margin="0,8,0,0" />
                     <TextBlock Style="{StaticResource Hint}" Margin="28,0,0,0"
-                               Text="The sounds of the PlayOnline Viewer as LocalXI opens, on the menu, the Addons page's checkboxes and the Play button. They are read from your own PlayOnline install; nothing is copied." />
+                               Text="The sounds of the PlayOnline Viewer as LocalXI opens, on the menu, the checkboxes of the Addons, AH Bot, Modifiers and Settings pages, the Play button and the server stopping. They are read from your own PlayOnline install; nothing is copied." />
                     <TextBlock Style="{StaticResource Hint}" Margin="28,0,0,0" Text="{Binding SoundsSource}" FontSize="12" />
+                    <CheckBox Content="PlayOnline Viewer music" IsChecked="{Binding Music}" Margin="0,8,0,0" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="28,0,0,0"
+                               Text="The Viewer's background music (Dolphin, Space, Jazz 1, Jungle, Dance, Filter branch, Technorider, Tsuioku and Payload Pasific) in a random order. It fades out once the game server is running and comes back when you close the game." />
+                    <StackPanel Orientation="Horizontal" Margin="28,2,0,0" IsEnabled="{Binding Music}">
+                        <TextBlock Text="Music volume" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <Slider Width="220" Minimum="0" Maximum="100" Value="{Binding MusicVolume}" SmallChange="5" LargeChange="10"
+                                TickFrequency="5" IsSnapToTickEnabled="True" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding MusicVolume, StringFormat={}{0}%}" VerticalAlignment="Center" Margin="12,0,0,0" MinWidth="40" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
         </StackPanel>

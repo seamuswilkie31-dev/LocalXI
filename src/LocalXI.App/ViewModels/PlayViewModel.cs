@@ -76,6 +76,16 @@ public sealed partial class PlayViewModel : PageViewModel
             started = await Main.RunAsync(progress => Launcher.PlayAsync(progress, CancellationToken.None));
         }
 
+        // The music is out while the game runs (the server being ready already faded it), and back if it didn't start.
+        if (started)
+        {
+            ViewerMusic.FadeOut();
+        }
+        else
+        {
+            ViewerMusic.FadeIn();
+        }
+
         if (started)
         {
             Main.Status = "Have fun in Vana'diel!";
@@ -94,6 +104,7 @@ public sealed partial class PlayViewModel : PageViewModel
         }
 
         await Main.RunAsync(progress => Launcher.StopServerAsync(progress));
+        AfterServerStopped();
     }
 
     [RelayCommand]
@@ -117,6 +128,17 @@ public sealed partial class PlayViewModel : PageViewModel
         Main.Status = $"Copied {HostAddress} - send it to your friends.";
     }
 
+    /// <summary>The Viewer's closing sound once the server has shut down completely; the music comes back too.</summary>
+    private void AfterServerStopped()
+    {
+        RefreshServerStatus();
+        if (Launcher.Config.RunsLocalServer && !IsServerRunning)
+        {
+            ViewerSounds.PlayOnce(ViewerSounds.ServerStopped);
+            ViewerMusic.FadeIn();
+        }
+    }
+
     private async Task WatchGameAsync()
     {
         if (_watchingGame)
@@ -130,8 +152,10 @@ public sealed partial class PlayViewModel : PageViewModel
             IsGameRunning = true;
             var ran = await Launcher.Game.WaitForGameToCloseAsync(CancellationToken.None);
             IsGameRunning = false;
+            ViewerMusic.FadeIn();
             string? problem = null;
             await Main.RunAsync(async progress => problem = await Launcher.AfterGameClosedAsync(ran, progress));
+            AfterServerStopped();
             if (problem is not null)
             {
                 await RefreshWarningsAsync();

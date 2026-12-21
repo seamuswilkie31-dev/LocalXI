@@ -2,6 +2,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
+using LocalXI.App.Views;
 using LocalXI.App.Audio;
 using System.Windows.Threading;
 using LocalXI.App.ViewModels;
@@ -40,6 +42,7 @@ public partial class App : Application
         DispatcherUnhandledException += OnUnhandledException;
 
         ViewerSounds.Initialize(() => launcher.Config);
+        ViewerMusic.Initialize(() => launcher.Config);
         EventManager.RegisterClassHandler(typeof(RadioButton), UIElement.MouseEnterEvent, new MouseEventHandler((sender, _) =>
         {
             if (IsNavItem(sender))
@@ -49,14 +52,29 @@ public partial class App : Application
         }));
         EventManager.RegisterClassHandler(typeof(RadioButton), ButtonBase.ClickEvent, new RoutedEventHandler((sender, _) =>
         {
-            if (IsNavItem(sender))
+            if (!IsNavItem(sender))
+            {
+                return;
+            }
+
+            if (sender is RadioButton { Content: string label } && label.EndsWith("Credits", StringComparison.Ordinal))
+            {
+                ViewerSounds.PlayCreditsClick();
+            }
+            else
             {
                 ViewerSounds.PlayMenuClick();
             }
         }));
 
+        EventManager.RegisterClassHandler(typeof(CheckBox), ButtonBase.ClickEvent, new RoutedEventHandler(OnCheckBoxClick));
+
         var window = new MainWindow { DataContext = new MainViewModel(launcher) };
-        window.ContentRendered += (_, _) => ViewerSounds.PlayOnce(ViewerSounds.Startup);
+        window.ContentRendered += (_, _) =>
+        {
+            ViewerSounds.PlayOnce(ViewerSounds.Startup);
+            ViewerMusic.Start();
+        };
         MainWindow = window;
         window.Show();
     }
@@ -70,6 +88,21 @@ public partial class App : Application
 
     /// <summary>The left menu's buttons sound as the PlayOnline Viewer's did: one sound on hover, another on click.</summary>
     private static bool IsNavItem(object sender) => sender is RadioButton { GroupName: "nav", IsEnabled: true };
+
+    /// <summary>
+    /// The checkboxes on the Addons, AH Bot, Modifiers and Settings pages tick with one of the Viewer's sounds.
+    /// </summary>
+    private static void OnCheckBoxClick(object sender, RoutedEventArgs e)
+    {
+        for (DependencyObject? node = (DependencyObject)sender; node is not null; node = VisualTreeHelper.GetParent(node))
+        {
+            if (node is AddonsView or AuctionBotView or ModifiersView or SettingsView)
+            {
+                ViewerSounds.PlayCheckbox();
+                return;
+            }
+        }
+    }
 
     private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {

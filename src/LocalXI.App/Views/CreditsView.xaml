@@ -11,7 +11,7 @@
                 <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0">
                     <Hyperlink Command="{Binding DataContext.OpenLinkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                CommandParameter="{Binding Link}" IsEnabled="{Binding HasLink}"
-                               Foreground="{DynamicResource GoldBrush}" TextDecorations="None">
+                               Foreground="{DynamicResource CreditNameBrush}" TextDecorations="None">
                         <Run Text="{Binding Name, Mode=OneWay}" />
                     </Hyperlink>
                 </TextBlock>

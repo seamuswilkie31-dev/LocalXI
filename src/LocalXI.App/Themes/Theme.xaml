@@ -18,6 +18,8 @@
     <SolidColorBrush x:Key="NavHoverBrush" Color="#1F2833" />
     <SolidColorBrush x:Key="NavSelectedBrush" Color="#263140" />
     <SolidColorBrush x:Key="HoverBorderBrush" Color="#4A5A6E" />
+    <!-- Names on the Credits page: the accent colour, or plain white where the accent is a gradient. -->
+    <SolidColorBrush x:Key="CreditNameBrush" Color="#D9B25A" />
     <SolidColorBrush x:Key="GoodBrush" Color="#5FBF8A" />
     <SolidColorBrush x:Key="WarnBrush" Color="#E2B54F" />
     <SolidColorBrush x:Key="BadBrush" Color="#E06C6C" />
