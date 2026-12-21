@@ -17,7 +17,7 @@ public static class ThemeManager
     [
         "WindowBrush", "TextBrush", "InsetBrush", "SidebarBrush", "CardBrush", "CardBorderBrush", "SubtleTextBrush",
         "GoldBrush", "AccentHoverBrush", "AccentPressedBrush", "AccentTextBrush", "NavHoverBrush", "NavSelectedBrush",
-        "HoverBorderBrush",
+        "HoverBorderBrush", "CreditNameBrush",
     ];
 
     // In the order of Keys. The default theme removes the overrides, so Theme.xaml's own colours show.
@@ -27,13 +27,13 @@ public static class ThemeManager
         [LauncherTheme.Christmas] =
         [
             "#0C1A12", "#F4F1EA", "#0F2418", "#4E1016", "#15301F", "#2F5B3C", "#C9D9CB",
-            "#D9434B", "#E8626A", "#B8323A", "#FFFFFF", "#6A1A22", "#7E222B", "#4E8A5E",
+            "#D9434B", "#E8626A", "#B8323A", "#FFFFFF", "#6A1A22", "#7E222B", "#4E8A5E", "#D9434B",
         ],
         // Dark purple with pumpkin orange.
         [LauncherTheme.Halloween] =
         [
             "#120C1A", "#F2ECF7", "#1A1226", "#1D0F30", "#2A1A40", "#4A2F6B", "#C4B4D8",
-            "#F2892B", "#F7A253", "#D2701A", "#1A0E04", "#2E1A48", "#3B2259", "#7A54A8",
+            "#F2892B", "#F7A253", "#D2701A", "#1A0E04", "#2E1A48", "#3B2259", "#7A54A8", "#F2892B",
         ],
         // The PlayOnline Viewer's glossy blues: gradients from light at the top to deep at the bottom, chrome white
         // text and aqua buttons, in the "Frutiger Aero" style of its day. "a>b>c" is a top-to-bottom gradient.
@@ -42,6 +42,8 @@ public static class ThemeManager
             "#163E78>#0A2349>#051530", "#FFFFFF>#DCEBFA", "#0C2A55>#123A70", "#4A84CC>#1F4F95>#123569",
             "#3F72B9>#28579E>#1B4585", "#8DBDF0", "#CFE3F8", "#C6F0FF>#5BBEF5>#2A8CE0", "#E0F8FF>#86D4FA>#43A6EC",
             "#4AA6EC>#2A84D2>#1F6DB8", "#06224A", "#6098DA>#2C62AB", "#9CD0F8>#4A8FD8>#2B67B3", "#C2E2FF",
+            // Names on the Credits page in plain white: easier to read than the aqua gradient.
+            "#FFFFFF",
         ],
     };
 

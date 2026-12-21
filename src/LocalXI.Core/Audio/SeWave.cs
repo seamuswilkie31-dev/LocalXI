@@ -69,26 +69,11 @@ public sealed class SeWave
         blocks = Math.Min(blocks, body.Length / bytesPerBlock);
 
         var samples = new short[blocks * blockSize * channels];
-        var last = new int[channels, 2];
+        var last = new int[channels * 2];
         for (var block = 0; block < blocks; block++)
         {
-            for (var channel = 0; channel < channels; channel++)
-            {
-                var start = block * bytesPerBlock + channel * bytesPerChannel;
-                var header = body[start];
-                var shift = header & 0x0F;
-                var filter = Math.Min(header >> 4, Filter0.Length - 1);
-                for (var i = 0; i < blockSize; i++)
-                {
-                    var nibble = (body[start + 1 + i / 2] >> (i % 2 * 4)) & 0x0F;
-                    var value = (short)(nibble << 12) >> shift;
-                    value += (last[channel, 0] * Filter0[filter] + last[channel, 1] * Filter1[filter]) >> 8;
-                    value = Math.Clamp(value, short.MinValue, short.MaxValue);
-                    last[channel, 1] = last[channel, 0];
-                    last[channel, 0] = value;
-                    samples[(block * blockSize + i) * channels + channel] = (short)value;
-                }
-            }
+            DecodeBlock(body.Slice(block * bytesPerBlock, bytesPerBlock), channels, blockSize, last,
+                samples.AsSpan(block * blockSize * channels, blockSize * channels));
         }
 
         return new SeWave
@@ -98,6 +83,32 @@ public sealed class SeWave
             Samples = samples,
             LoopStartFrame = loop >= 0 && loop < blocks ? loop * blockSize : null,
         };
+    }
+
+    /// <summary>
+    /// Decodes one ADPCM block (every channel's part of it) into interleaved samples. <paramref name="last"/> holds each
+    /// channel's two previous samples, carried from block to block.
+    /// </summary>
+    internal static void DecodeBlock(ReadOnlySpan<byte> block, int channels, int blockSize, int[] last, Span<short> output)
+    {
+        var bytesPerChannel = 1 + blockSize / 2;
+        for (var channel = 0; channel < channels; channel++)
+        {
+            var start = channel * bytesPerChannel;
+            var header = block[start];
+            var shift = header & 0x0F;
+            var filter = Math.Min(header >> 4, Filter0.Length - 1);
+            for (var i = 0; i < blockSize; i++)
+            {
+                var nibble = (block[start + 1 + i / 2] >> (i % 2 * 4)) & 0x0F;
+                var value = (short)(nibble << 12) >> shift;
+                value += (last[channel * 2] * Filter0[filter] + last[channel * 2 + 1] * Filter1[filter]) >> 8;
+                value = Math.Clamp(value, short.MinValue, short.MaxValue);
+                last[channel * 2 + 1] = last[channel * 2];
+                last[channel * 2] = value;
+                output[i * channels + channel] = (short)value;
+            }
+        }
     }
 
     private static SeWave DecodePcm(ReadOnlySpan<byte> body, int channels, int rate, int loop, int blockSize)

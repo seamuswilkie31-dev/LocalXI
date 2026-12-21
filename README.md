@@ -206,10 +206,17 @@ In December, until you pick a theme or change the snow yourself, LocalXI wears t
 choose, it keeps your choice all year.
 
 The Themes page also turns the **PlayOnline Viewer sounds** on or off (on by default). LocalXI plays the Viewer's own
-sound effects as it opens, on the left menu (hover and click), on the Addons page's checkboxes, and on Play: the Play
-sound, then a waiting sound while the server starts, and a chime once all five server parts are running. The sounds
-are read from the PlayOnline Viewer installed with your game (`PlayOnlineViewer\viewer\data\system\sound\viewer.esd`)
-and decoded in memory, so nothing is copied or converted; without the Viewer the launcher stays silent.
+sound effects as it opens, on the left menu (hover and click, with a sound of its own for Credits), on the checkboxes of
+the Addons, AH Bot, Modifiers and Settings pages, and on Play: the Play sound, then a waiting sound while the server
+starts, and a chime once all five server parts are running. Another sound plays once the server has shut down after
+the game closes.
+
+The **PlayOnline Viewer music** (also on by default, with its own volume slider) plays Dolphin, Space, Jazz 1, Jungle,
+Dance, Filter branch, Technorider, Tsuioku and Payload Pasific in a random order. It fades out once the game server is
+running and fades back in, from where it paused, when you close the game. The sounds
+and music are read from the PlayOnline Viewer installed with your game (`PlayOnlineViewer\viewer\data\system\sound`
+and `bgm` beside it) and decoded in memory, so nothing is copied or converted; without the Viewer the launcher stays
+silent.
 
 ## Discord
 

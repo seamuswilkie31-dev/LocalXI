@@ -5,7 +5,8 @@ namespace LocalXI.App.Audio;
 /// <summary>
 /// The sounds of the Play button starting the server, after the PlayOnline Viewer's own: the Play sound, then two
 /// seconds in a waiting sound that repeats until every server process is running, and then a sound for done. If the
-/// server stops before it's ready, the waiting sound just stops.
+/// server stops before it's ready, the waiting sound just stops. The Viewer's music fades out as the server becomes
+/// ready.
 /// </summary>
 public sealed class ServerStartSounds : IDisposable
 {
@@ -83,6 +84,7 @@ public sealed class ServerStartSounds : IDisposable
             if (ready)
             {
                 ViewerSounds.PlayOnce(ViewerSounds.ServerReady);
+                ViewerMusic.FadeOut();
             }
         }
     }

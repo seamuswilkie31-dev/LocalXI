@@ -37,6 +37,13 @@ public sealed partial class ThemesViewModel : PageViewModel
     [ObservableProperty]
     private bool _sounds;
 
+    [ObservableProperty]
+    private bool _music;
+
+    /// <summary>The music's volume, 0 to 100.</summary>
+    [ObservableProperty]
+    private int _musicVolume;
+
     /// <summary>Where the PlayOnline Viewer's sounds come from, or why there are none.</summary>
     public string SoundsSource => ViewerSounds.Folder is { } folder
         ? "Played from your PlayOnline Viewer: " + folder
@@ -52,6 +59,8 @@ public sealed partial class ThemesViewModel : PageViewModel
         Selected = Options.FirstOrDefault(option => option.Theme == theme) ?? Options[0];
         Snow = snow;
         Sounds = Launcher.Config.Appearance.PlayOnlineSounds;
+        Music = Launcher.Config.Appearance.PlayOnlineMusic;
+        MusicVolume = Launcher.Config.Appearance.MusicVolume;
         OnPropertyChanged(nameof(SoundsSource));
         _loading = false;
     }
@@ -74,10 +83,38 @@ public sealed partial class ThemesViewModel : PageViewModel
         {
             ViewerSounds.PlayCheckbox();
         }
+    }
+
+    partial void OnMusicChanged(bool value)
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        Launcher.Config.Appearance.PlayOnlineMusic = value;
+        Launcher.SaveConfig();
+        if (value)
+        {
+            ViewerMusic.Start();
+        }
         else
         {
-            ViewerSounds.Close();
+            ViewerMusic.Stop();
         }
+    }
+
+    /// <summary>The volume changes as the slider moves; it is saved too, for next time.</summary>
+    partial void OnMusicVolumeChanged(int value)
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        Launcher.Config.Appearance.MusicVolume = Math.Clamp(value, 0, 100);
+        ViewerMusic.ApplyVolume();
+        Launcher.SaveConfig();
     }
 
     /// <summary>Keeps both settings as they show now, as the user's own choice, so the season no longer overrides them.</summary>

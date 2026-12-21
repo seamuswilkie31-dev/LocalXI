@@ -1,5 +1,19 @@
 # Testing status
 
+## 0.5.0 (December 2026, Windows 10 22H2)
+
+- **Unit tests** (`dotnet test`, 195 tests), adding the PlayOnline music decoder (the BGMStream header, both channels
+  of a block, and going back to the loop point).
+- **The Viewer's music**: all nine tracks decoded from this PC's Viewer as 44.1 kHz stereo, 0:53 to 2:48 long, with no
+  clipping. The launcher's own music player, driven off-screen: it fades in over 2.5 seconds, plays, fades out and
+  pauses (silent, holding its place), fades back in, and when turned off fades and leaves the mixer.
+- **On screen** (the playtest copy, PlayOnline theme): the blog card the same at the usual window size and the same
+  size, art beside the bubble, with the window maximised; the Credits names in plain white; the Themes page's music
+  switch and volume slider.
+- **Still to check by ear**: the music in the launcher, its fades around Play and closing the game, the volume
+  slider, the Credits sound, the checkbox sounds on the AH Bot, Modifiers and Settings pages, and the sound after the
+  server stops.
+
 ## Update batch 3 (December 2026, Windows 10 22H2)
 
 - **Unit tests** (`dotnet test`, 192 tests), adding the PlayOnline sound file decoder (4-bit ADPCM blocks, its
