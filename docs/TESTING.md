@@ -1,6 +1,8 @@
 # Testing status
 
- tests) pass, 11 of them new for the ReShade add-on.
+## 0.6.0 (December 2026, Windows 10 22H2)
+
+- **Unit tests** (`dotnet test`, 206 tests) pass, 11 of them new for the ReShade add-on.
 - **ReShade add-on**, through the launcher's own code in a scratch folder: all four pinned downloads fetched and
   matched their SHA-256; ReShade32.dll taken out of the setup program; 33 shaders installed. A launch with it off left
   the bootloader folder as it was; on, it added only `d3d8.dll`, `d3d9.dll` and `ReShade.ini`; the teardown after the
