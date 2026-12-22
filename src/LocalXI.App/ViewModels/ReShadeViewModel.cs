@@ -36,7 +36,7 @@ public sealed partial class ReShadeViewModel : ObservableObject
         get
         {
             var manifest = Manager.Manifest;
-            return $"ReShade {manifest["reshade"].Version} with d3d8to9 {manifest["d3d8to9"].Version}, ReShade's standard shaders and SweetFX.";
+            return $"ReShade {manifest["reshade"].Version} with Full Add-on Support (needed for depth-based shaders such as MXAO over FFXI's network connection), d3d8to9 {manifest["d3d8to9"].Version}, ReShade's standard shaders and SweetFX.";
         }
     }
 
@@ -197,10 +197,10 @@ public sealed partial class ReShadeViewModel : ObservableObject
 
         var manager = Manager;
         var keepCustom = true;
-        if (manager.HasCustomShaders())
+        if (manager.HasCustomShaders() || manager.HasSavedSettings())
         {
             var answer = MessageBox.Show(
-                "Keep the shaders you added to the custom shaders folder?\n\nYes keeps them for next time, No deletes them too.",
+                "Keep your custom shaders and the ReShade settings you changed in game?\n\nYes keeps them for next time, No deletes them too.",
                 "Uninstall ReShade", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
             if (answer == MessageBoxResult.Cancel)
             {
