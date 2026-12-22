@@ -15,6 +15,7 @@
     <SolidColorBrush x:Key="AccentHoverBrush" Color="#E6C273" />
     <SolidColorBrush x:Key="AccentPressedBrush" Color="#C29A45" />
     <SolidColorBrush x:Key="AccentTextBrush" Color="#1A1406" />
+    <SolidColorBrush x:Key="PlayTextBrush" Color="#1A1406" />
     <SolidColorBrush x:Key="NavHoverBrush" Color="#1F2833" />
     <SolidColorBrush x:Key="NavSelectedBrush" Color="#263140" />
     <SolidColorBrush x:Key="HoverBorderBrush" Color="#4A5A6E" />
@@ -92,6 +93,7 @@
     </Style>
 
     <Style x:Key="PlayButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+        <Setter Property="Foreground" Value="{DynamicResource PlayTextBrush}" />
         <Setter Property="FontSize" Value="22" />
         <Setter Property="Padding" Value="56,14" />
     </Style>

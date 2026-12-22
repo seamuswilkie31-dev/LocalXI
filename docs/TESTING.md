@@ -1,6 +1,6 @@
 # Testing status
 
-## Next update (December 2026, in progress)
+## 0.6.1 (December 2026, Windows 10 22H2)
 
 - **Unit tests** (`dotnet test`, 211 tests) pass, 5 of them new: ReShade.ini changes made in game survive the game
   closing and come back at the next launch with LocalXI's folders put back; a preset picked in Settings afterwards still
@@ -9,6 +9,8 @@
 - **ReShade full add-on build**: `ReShade_Setup_6.9.1_Addon.exe` and its ReShade32.dll (6.9.1.2250) pinned; downloaded,
   checked and installed through the launcher's own code in a scratch folder; uninstall (keeping custom files) kept
   `user-ReShade.ini`.
+- **On screen** (playtest copy, PlayOnline theme): the Play button's text in chrome white with its shadow; the Display
+  box names ReShade with Full Add-on Support.
 - **Not yet tried in game**: MXAO or another depth-based shader with the add-on build.
 
 ## 0.6.0 (December 2026, Windows 10 22H2)

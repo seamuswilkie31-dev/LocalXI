@@ -12,7 +12,7 @@ Nothing until the player presses **Download & Install ReShade**. Every file is p
 | Part | Version | Licence |
 | --- | --- | --- |
 | d3d8to9 `d3d8.dll` | 1.17.0 | BSD-2-Clause |
-| ReShade with full add-on support (`ReShade32.dll`, taken out of `ReShade_Setup_6.9.1_Addon.exe`; both hashes pinned) | 6.9.1 | BSD-3-Clause |
+| ReShade with Full Add-on Support (`ReShade32.dll`, taken out of `ReShade_Setup_6.9.1_Addon.exe`; both hashes pinned) | 6.9.1 | BSD-3-Clause |
 | ReShade's standard shaders (`slim` branch) | `fd00221` | per shader |
 | SweetFX shaders (SMAA, LumaSharpen, Vibrance and more) | `93ddf39` | MIT |
 

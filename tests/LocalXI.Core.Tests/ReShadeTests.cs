@@ -152,6 +152,11 @@ public sealed class ReShadeTests : IDisposable
         Assert.All(parts, p => Assert.StartsWith("https://", p.Url));
         Assert.Matches("^[0-9a-f]{64}$", _manager.Manifest["reshade"].EntrySha256!);
         Assert.Equal("ReShade32.dll", _manager.Manifest["reshade"].Entry);
+
+        // The Full Add-on Support build: the standard one turns off depth access over FFXI's network traffic.
+        Assert.EndsWith("/ReShade_Setup_6.9.1_Addon.exe", _manager.Manifest["reshade"].Url);
+        Assert.Equal("bbc176d567b1c4f68b91f1362fb24f3f607104a494f431d99427c2d819551f5a", _manager.Manifest["reshade"].Sha256);
+        Assert.Equal("7010ea5137dc50973e03d355d201d02562a3ce07b9b09fa2a495203eb4f426a8", _manager.Manifest["reshade"].EntrySha256);
     }
 
     [Fact]

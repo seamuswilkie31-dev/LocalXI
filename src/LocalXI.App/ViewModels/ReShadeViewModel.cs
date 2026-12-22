@@ -36,7 +36,7 @@ public sealed partial class ReShadeViewModel : ObservableObject
         get
         {
             var manifest = Manager.Manifest;
-            return $"ReShade {manifest["reshade"].Version} with d3d8to9 {manifest["d3d8to9"].Version}, ReShade's standard shaders and SweetFX.";
+            return $"ReShade {manifest["reshade"].Version} with Full Add-on Support (needed for depth-based shaders such as MXAO over FFXI's network connection), d3d8to9 {manifest["d3d8to9"].Version}, ReShade's standard shaders and SweetFX.";
         }
     }
 
