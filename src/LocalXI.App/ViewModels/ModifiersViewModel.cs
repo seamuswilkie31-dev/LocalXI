@@ -203,6 +203,9 @@ public sealed partial class ModifiersViewModel(MainViewModel main) : PageViewMod
     [ObservableProperty]
     private bool _newAdventurer;
 
+    [ObservableProperty]
+    private bool _mentor;
+
     public override void OnShown()
     {
         OnPropertyChanged(nameof(CanEdit));
@@ -329,6 +332,7 @@ public sealed partial class ModifiersViewModel(MainViewModel main) : PageViewMod
             SelectedGmLevel = GmLevels[Math.Clamp(gm.Level, 0, CharacterEditor.MaxGmLevel)];
             GmMode = gm.GmMode;
             NewAdventurer = gm.NewAdventurer;
+            Mentor = gm.Mentor;
         }
         catch (Exception e)
         {
@@ -573,8 +577,9 @@ public sealed partial class ModifiersViewModel(MainViewModel main) : PageViewMod
     [RelayCommand]
     private Task SaveGmAsync() =>
         SelectedGmLevel is { } level
-            ? EditAsync(level.Level == 0 ? "GM rights removed." : $"GM level {level.Level} saved{(GmMode ? ", with GM mode on" : "")}.",
-                (editor, id) => editor.SetGmSettingsAsync(id, new GmSettings(level.Level, GmMode, NewAdventurer)))
+            ? EditAsync(
+                (level.Level == 0 ? "No GM rights" : $"GM level {level.Level}{(GmMode ? ", with GM mode on" : "")}") + (Mentor ? ", with the mentor icon" : "") + ": saved.",
+                (editor, id) => editor.SetGmSettingsAsync(id, new GmSettings(level.Level, GmMode, NewAdventurer, Mentor)))
             : Task.CompletedTask;
 
     [RelayCommand]

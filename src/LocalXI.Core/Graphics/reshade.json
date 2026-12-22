@@ -1,0 +1,51 @@
+{
+  "formatVersion": 1,
+  "note": "The optional ReShade add-on (Settings > Display). Nothing here is downloaded until the player asks for it. Every file is pinned by SHA-256.",
+  "parts": [
+    {
+      "id": "d3d8to9",
+      "name": "d3d8to9 (Direct3D 8 to 9 wrapper)",
+      "version": "1.17.0",
+      "kind": "file",
+      "url": "https://github.com/crosire/d3d8to9/releases/download/v1.17.0/d3d8.dll",
+      "sha256": "900b33cd1cca7b0eefbc5915c3a7c5561946d5e087a5825263a8990e4f3cd706",
+      "installAs": "d3d8.dll",
+      "license": "BSD-2-Clause",
+      "homepage": "https://github.com/crosire/d3d8to9"
+    },
+    {
+      "id": "reshade",
+      "name": "ReShade",
+      "version": "6.9.1",
+      "kind": "installer-zip",
+      "url": "https://reshade.me/downloads/ReShade_Setup_6.9.1.exe",
+      "sha256": "383354d97bab8378bcc132e2e214010f7220f45021903108754bc4dac01b8eca",
+      "entry": "ReShade32.dll",
+      "entrySha256": "8f696784a60b5cb6f9aa8e7c6c68f3481d27075d80c8bc8994ac9649f1e9025a",
+      "installAs": "ReShade32.dll",
+      "license": "BSD-3-Clause",
+      "homepage": "https://reshade.me"
+    },
+    {
+      "id": "reshade-shaders",
+      "name": "ReShade's standard shaders",
+      "version": "slim-fd00221",
+      "kind": "zip",
+      "url": "https://github.com/crosire/reshade-shaders/archive/fd0022170615ce0d8162d219bff07232fa6dd84f.zip",
+      "sha256": "a3b110ba5118f3b944d74f0b0746c21280071d389ed98d615bf3c4b3a1778586",
+      "installAs": "shaders/reshade-shaders",
+      "homepage": "https://github.com/crosire/reshade-shaders"
+    },
+    {
+      "id": "sweetfx",
+      "name": "SweetFX shaders",
+      "version": "93ddf39",
+      "kind": "zip",
+      "url": "https://github.com/CeeJayDK/SweetFX/archive/93ddf39b357f5da534ed6d34ba4ec8cc7dcfa361.zip",
+      "sha256": "e1e1d6515d29c65fcf115c9692a1c5f91ffb8d9734e6871bcf67ac48588dbbce",
+      "installAs": "shaders/sweetfx",
+      "license": "MIT",
+      "homepage": "https://github.com/CeeJayDK/SweetFX"
+    }
+  ]
+}

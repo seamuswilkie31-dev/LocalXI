@@ -109,7 +109,7 @@ The **Modifiers** page edits the characters on your own world, one character at 
 | Home points | Register every home point crystal at once, so you can warp between them straight away |
 | Storage | Unlock every storage container at 80 slots: Gobbie bag, Mog Safe and Safe 2, Mog Locker, Satchel, Sack, Case and Wardrobes |
 | Magic | Learn every White Magic, Black Magic, Blue Magic, Ninjutsu, song, summon and Geomancy spell (pick which), and every trust |
-| GM | Make the character a GM (level 0–5) to use LandSandBoat's `!` chat commands, switch GM mode or the New Adventurer "?" icon, and add the Judge's outfit |
+| GM and icons | Make the character a GM (level 0–5) to use LandSandBoat's `!` chat commands, switch GM mode, the New Adventurer "?" icon or the mentor icon (only a look, which others see too), and add the Judge's outfit |
 
 The same page sets the **EXP rate** (×1 to ×10) and **weapon skill damage** (×1 to ×3). They apply to the whole
 world, because LandSandBoat has one setting for everyone.
@@ -146,6 +146,15 @@ and works on your PC only; the server and your friends' games aren't affected.
 which lays them over the game's files without changing them. Tick **Use texture packs**, press **Open texture
 packs folder** (`%LOCALAPPDATA%\LocalXI\Texture Packs`), put each pack in its own folder (the one holding its `ROM`
 folders), press **Refresh**, tick the packs you want and put them in order: packs higher in the list win.
+
+### ReShade (optional)
+
+Settings → Display can download an optional **ReShade add-on**: post-processing (SMAA anti-aliasing, sharpening and
+colour, or shaders of your own such as RTGI) through crosire's d3d8to9, which runs the game on Direct3D 9. Nothing is
+downloaded until you press **Download & Install ReShade**, every file is checked against a pinned SHA-256, and with it
+switched off the game runs on its own Direct3D 8 with none of ReShade's files in its folder. In game, **Home** opens
+ReShade's menu. If the game closes within seconds of starting with ReShade on, LocalXI offers to start again
+without it. Details, and how to take the add-on out of the launcher, are in [docs/RESHADE.md](docs/RESHADE.md).
 
 ## Controllers
 
@@ -205,6 +214,8 @@ each time LocalXI opens.
 In December, until you pick a theme or change the snow yourself, LocalXI wears the Christmas theme with snow. Once you
 choose, it keeps your choice all year.
 
+The PlayOnline theme gives all text a shadow; the other themes keep it flat.
+
 The Themes page also turns the **PlayOnline Viewer sounds** on or off (on by default). LocalXI plays the Viewer's own
 sound effects as it opens, on the left menu (hover and click, with a sound of its own for Credits), on the checkboxes of
 the Addons, AH Bot, Modifiers and Settings pages, and on Play: the Play sound, then a waiting sound while the server
@@ -212,8 +223,9 @@ starts, and a chime once all five server parts are running. Another sound plays 
 the game closes.
 
 The **PlayOnline Viewer music** (also on by default, with its own volume slider) plays Dolphin, Space, Jazz 1, Jungle,
-Dance, Filter branch, Technorider, Tsuioku and Payload Pasific in a random order. It fades out once the game server is
-running and fades back in, from where it paused, when you close the game. The sounds
+Dance, Filter branch, Technorider, Tsuioku and Payload Pasific in a random order, each fading out over its last two seconds as the next fades in. It fades out once the game server
+is running and fades back in, from where it paused, when you close the game. Typing in the server name, welcome
+message, friend's address, gil and item search boxes has key sounds of its own too. The sounds
 and music are read from the PlayOnline Viewer installed with your game (`PlayOnlineViewer\viewer\data\system\sound`
 and `bgm` beside it) and decoded in memory, so nothing is copied or converted; without the Viewer the launcher stays
 silent.

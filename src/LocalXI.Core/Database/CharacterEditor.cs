@@ -21,7 +21,8 @@ public sealed record JobLevel(int JobId, string Column, int Level, bool Unlocked
 public sealed record FameRegion(string Column, string Name, bool Classic);
 
 /// <summary>GM level 0-5, GM mode (icon and name colour) at login, and the New Adventurer "?" icon.</summary>
-public sealed record GmSettings(int Level, bool GmMode, bool NewAdventurer);
+/// <summary>A character's GM level and the icons by their name: GM mode, the New Adventurer "?" and the mentor flag.</summary>
+public sealed record GmSettings(int Level, bool GmMode, bool NewAdventurer, bool Mentor = false);
 
 /// <summary>Slots in each storage container (char_storage); Mog Safe 2 shares the Mog Safe's size.</summary>
 public sealed record StorageSizes(int Inventory, int Safe, int Locker, bool LockerLeased, int Satchel, int Sack, int Case, int Wardrobes);
@@ -635,9 +636,13 @@ public sealed class CharacterEditor(GameDatabase database)
 
     /// <summary>
     /// chars.settings holds the client's saved config (SAVE_CONF in LandSandBoat's common/mmo.h);
-    /// bit 26 is NewAdventurerOffFlg. The server sets it after NEW_ADVENTURER_PLAYTIME_LIMIT hours.
+    /// bit 26 is NewAdventurerOffFlg. The server sets it after NEW_ADVENTURER_PLAYTIME_LIMIT hours. Bits 24 and 25 are
+    /// MentorUnlockedFlg and MentorFlg: the mentor icon shows by the name, to the player and everyone around them, while
+    /// MentorFlg is on. The server only lets the flag stay on if chars.mentor is set too (what !setmentor does).
     /// </summary>
     private const long SettingNewAdventurerOff = 1L << 26;
+
+    private const long SettingMentor = (1L << 24) | (1L << 25);
 
     public async Task<int> GetGmLevelAsync(uint charId, CancellationToken cancellationToken = default) =>
         Convert.ToInt32(await database.ScalarAsync("SELECT gmlevel FROM chars WHERE charid = @id", Id(charId), cancellationToken) ?? 0);
@@ -645,24 +650,37 @@ public sealed class CharacterEditor(GameDatabase database)
     public async Task<GmSettings> GetGmSettingsAsync(uint charId, CancellationToken cancellationToken = default)
     {
         var rows = await database.QueryAsync(
-            "SELECT c.gmlevel, COALESCE(f.gmModeEnabled, 0), c.settings FROM chars c LEFT JOIN char_flags f ON f.charid = c.charid WHERE c.charid = @id",
-            r => new GmSettings(Convert.ToInt32(r.GetValue(0)), Convert.ToInt32(r.GetValue(1)) != 0, (Convert.ToInt64(r.GetValue(2)) & SettingNewAdventurerOff) == 0),
+            "SELECT c.gmlevel, COALESCE(f.gmModeEnabled, 0), c.settings, c.mentor FROM chars c LEFT JOIN char_flags f ON f.charid = c.charid WHERE c.charid = @id",
+            r =>
+            {
+                var settings = Convert.ToInt64(r.GetValue(2));
+                return new GmSettings(
+                    Convert.ToInt32(r.GetValue(0)),
+                    Convert.ToInt32(r.GetValue(1)) != 0,
+                    (settings & SettingNewAdventurerOff) == 0,
+                    Convert.ToInt32(r.GetValue(3)) > 0 && (settings & (1L << 25)) != 0);
+            },
             Id(charId), cancellationToken);
         return rows.FirstOrDefault() ?? new GmSettings(0, false, true);
     }
 
     /// <summary>
     /// Sets the GM level (0 = player), whether GM mode (the GM icon and name colour, what !togglegm switches) is on
-    /// at login, and whether the New Adventurer "?" shows. A player can't be in GM mode or hidden, so level 0
-    /// switches both off.
+    /// at login, whether the New Adventurer "?" shows, and the mentor icon (only a look: the character becomes a mentor
+    /// that has /mentor switched on, which changes nothing else for them). A player can't be in GM mode or hidden, so
+    /// level 0 switches both off.
     /// </summary>
     public async Task SetGmSettingsAsync(uint charId, GmSettings settings, CancellationToken cancellationToken = default)
     {
         var level = Math.Clamp(settings.Level, 0, MaxGmLevel);
         var gmMode = level > 0 && settings.GmMode;
         await database.ExecuteAsync(
-            "UPDATE chars SET gmlevel = @level, settings = IF(@newAdventurer, settings & ~@bit, settings | @bit) WHERE charid = @id",
-            Args(charId, ("@level", level), ("@newAdventurer", settings.NewAdventurer), ("@bit", SettingNewAdventurerOff)), cancellationToken);
+            "UPDATE chars SET gmlevel = @level, " +
+            "settings = IF(@mentor, settings | @mentorBits, settings & ~@mentorBits), mentor = IF(@mentor, 1, 0) WHERE charid = @id",
+            Args(charId, ("@level", level), ("@mentor", settings.Mentor), ("@mentorBits", SettingMentor)), cancellationToken);
+        await database.ExecuteAsync(
+            "UPDATE chars SET settings = IF(@newAdventurer, settings & ~@bit, settings | @bit) WHERE charid = @id",
+            Args(charId, ("@newAdventurer", settings.NewAdventurer), ("@bit", SettingNewAdventurerOff)), cancellationToken);
         await database.ExecuteAsync(
             "INSERT INTO char_flags (charid, gmModeEnabled, gmHiddenEnabled) VALUES (@id, @mode, 0) " +
             "ON DUPLICATE KEY UPDATE gmModeEnabled = @mode, gmHiddenEnabled = IF(@level = 0, 0, gmHiddenEnabled)",

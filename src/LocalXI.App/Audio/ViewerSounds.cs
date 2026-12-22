@@ -24,6 +24,8 @@ public static class ViewerSounds
     public const string ServerStopped = "se000058";
     public const string CreditsClick = "se000034";
     public static readonly string[] Checkbox = ["se000097", "se000098", "se000099", "se000101", "se000102"];
+    public static readonly string[] Key = ["se000097", "se000148", "se000149"];
+    public const string Backspace = "se000114";
 
     private const int Rate = 48000;
     private const float Volume = 0.8f;
@@ -39,6 +41,7 @@ public static class ViewerSounds
     // The menu sounds cut their own last play short, as the Viewer's do, so quick hovering doesn't pile up.
     private static Voice? _hover;
     private static Voice? _click;
+    private static Voice? _key;
 
     public static void Initialize(Func<LauncherConfig> config) => _config = config;
 
@@ -91,6 +94,11 @@ public static class ViewerSounds
     public static void PlayCreditsClick() => Replace(ref _click, CreditsClick);
 
     public static void PlayCheckbox() => PlayOnce(Checkbox[Random.Shared.Next(Checkbox.Length)]);
+
+    /// <summary>A key typed into a text box; each cuts the last one short, so fast typing doesn't pile up.</summary>
+    public static void PlayKey() => Replace(ref _key, Key[Random.Shared.Next(Key.Length)]);
+
+    public static void PlayBackspace() => Replace(ref _key, Backspace);
 
     /// <summary>Plays a sound once. Returns it, so it can be stopped early, or null when nothing plays.</summary>
     public static Voice? PlayOnce(string name) => Start(name, loop: false);

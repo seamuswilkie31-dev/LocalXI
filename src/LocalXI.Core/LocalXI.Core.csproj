@@ -10,6 +10,7 @@
   <ItemGroup>
     <!-- The pinned list of everything the launcher downloads. Lives at the repo root so it is easy to find and bump. -->
     <EmbeddedResource Include="..\..\components.json" LogicalName="components.json" />
+    <EmbeddedResource Include="Graphics\reshade.json" LogicalName="reshade.json" />
   </ItemGroup>
 
   <ItemGroup>

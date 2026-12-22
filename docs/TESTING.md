@@ -1,5 +1,24 @@
 # Testing status
 
+## 0.6.0 (December 2026, Windows 10 22H2)
+
+- **Unit tests** (`dotnet test`, 206 tests) pass, 11 of them new for the ReShade add-on.
+- **ReShade add-on**, through the launcher's own code in a scratch folder: all four pinned downloads fetched and
+  matched their SHA-256; ReShade32.dll taken out of the setup program; 33 shaders installed. A launch with it off left
+  the bootloader folder as it was; on, it added only `d3d8.dll`, `d3d9.dll` and `ReShade.ini`; the teardown after the
+  game closed took them back out; uninstalling kept a custom shader and removed everything else. On screen (playtest
+  copy): the Download button, its progress bar, and the switch, preset and buttons once installed. The first build froze
+  the window at 50% (a checksum waited on the UI thread); fixed, with a test for it.
+- **Not yet tried in game with ReShade on**: whether FFXI starts through d3d8to9 and ReShade with Ashita, the depth
+  settings (for depth-based shaders such as ambient occlusion), and the crash offer.
+- **Track fades**: Technorider rendered through the launcher's track player: it rises from silence over its first two
+  seconds and falls to silence over its last two.
+- **Text shadows** (playtest copy, PlayOnline theme): shown on the Play and Modifiers pages straight after opening,
+  without visiting Themes first.
+- **Mentor icon**: saved through the launcher's own code on the playtest world: on sets `chars.mentor` and the
+  two mentor bits of `chars.settings`, off clears them; the character was put back as it was. Not yet seen in game.
+- **Still to check by ear**: the typing and Backspace sounds, and the fades between tracks in the launcher.
+
 ## 0.5.0 (December 2026, Windows 10 22H2)
 
 - **Unit tests** (`dotnet test`, 195 tests), adding the PlayOnline music decoder (the BGMStream header, both channels
