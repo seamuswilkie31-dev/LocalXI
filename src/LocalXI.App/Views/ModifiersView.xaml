@@ -1,6 +1,7 @@
 <UserControl x:Class="LocalXI.App.Views.ModifiersView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:audio="clr-namespace:LocalXI.App.Audio">
     <DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="Modifiers" Style="{StaticResource PageTitle}" Margin="0,0,0,10" />
 
@@ -66,14 +67,14 @@
                     <StackPanel Margin="4,12,4,4">
                         <TextBlock Text="Gil" Style="{StaticResource SectionTitle}" />
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
-                            <TextBox Text="{Binding Gil, UpdateSourceTrigger=PropertyChanged}" Width="180" />
+                            <TextBox audio:TypingSounds.IsEnabled="True" Text="{Binding Gil, UpdateSourceTrigger=PropertyChanged}" Width="180" />
                             <Button Content="Set gil" Command="{Binding SetGilCommand}" Margin="8,0,0,0" />
                         </StackPanel>
 
                         <TextBlock Text="Add an item" Style="{StaticResource SectionTitle}" />
                         <DockPanel Margin="0,0,0,6">
                             <Button DockPanel.Dock="Right" Content="Search" Command="{Binding SearchItemsCommand}" Margin="8,0,0,0" IsDefault="True" />
-                            <TextBox Text="{Binding ItemSearch, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBox audio:TypingSounds.IsEnabled="True" Text="{Binding ItemSearch, UpdateSourceTrigger=PropertyChanged}" />
                         </DockPanel>
                         <ListView ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedSearchResult}" Height="190">
                             <ListView.View>
@@ -308,16 +309,17 @@
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="GM">
+            <TabItem Header="GM and icons">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="4,12,4,4">
                         <TextBlock Text="GM level" Style="{StaticResource SectionTitle}" />
                         <ComboBox ItemsSource="{Binding GmLevels}" SelectedItem="{Binding SelectedGmLevel}" DisplayMemberPath="Label" MinWidth="460" HorizontalAlignment="Left" />
                         <CheckBox Content="GM mode on when logging in: the GM icon and the GM name colour" IsChecked="{Binding GmMode}" Margin="0,10,0,0" />
                         <CheckBox Content="Show the New Adventurer &quot;?&quot; icon" IsChecked="{Binding NewAdventurer}" Margin="0,6,0,0" />
-                        <Button Style="{StaticResource PrimaryButton}" Content="Save GM settings" Command="{Binding SaveGmCommand}" HorizontalAlignment="Left" Margin="0,12,0,0" Padding="16,7" />
+                        <CheckBox Content="Show the mentor icon (only a look: others on the server see it too, and nothing else changes)" IsChecked="{Binding Mentor}" Margin="0,6,0,0" />
+                        <Button Style="{StaticResource PrimaryButton}" Content="Save GM and icons" Command="{Binding SaveGmCommand}" HorizontalAlignment="Left" Margin="0,12,0,0" Padding="16,7" />
                         <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,8,0,18"
-                                   Text="A GM types commands in the chat box starting with ! (for example !additem 4096, !goto Name, !zone 230, !speed 80, !hide). Level 1 covers almost everything; higher levels only add server and developer tools. In game, !togglegm switches GM mode on and off. The game shows one icon by a name: in GM mode the GM icon wins, otherwise the New Adventurer ? shows until 240 hours of play unless it's switched off here. Set the level back to 0 to make the character a normal player again." />
+                                   Text="A GM types commands in the chat box starting with ! (for example !additem 4096, !goto Name, !zone 230, !speed 80, !hide). Level 1 covers almost everything; higher levels only add server and developer tools. In game, !togglegm switches GM mode on and off. The game shows one icon by a name: in GM mode the GM icon wins, otherwise the New Adventurer ? shows until 240 hours of play unless it's switched off here. For the mentor icon, switch GM mode and the New Adventurer ? off so nothing outranks it. In game, /mentor turns the mentor icon on and off too. Set the level back to 0 to make the character a normal player again." />
 
                         <TextBlock Text="Judge's outfit" Style="{StaticResource SectionTitle}" />
                         <Button Content="Add Judge's outfit to inventory" Command="{Binding AddJudgeOutfitCommand}" HorizontalAlignment="Left" />

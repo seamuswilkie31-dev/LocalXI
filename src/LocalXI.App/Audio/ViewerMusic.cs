@@ -233,9 +233,19 @@ public static class ViewerMusic
         }
     }
 
-    /// <summary>One track as stereo floats at its own rate: played through, then its looping part once more.</summary>
+    /// <summary>
+    /// One track as stereo floats at its own rate: played through, then its looping part once more. It fades in over its
+    /// first two seconds and out over its last two, so one song gives way to the next smoothly; this rides on top of the
+    /// music's own fades (for the game and the on/off switch), which multiply with it.
+    /// </summary>
     private sealed class TrackProvider(BgmStream stream) : ISampleProvider
     {
+        private const double FadeSeconds = 2;
+
+        // Frames in the whole play: once through, then from the loop point to the end again.
+        private readonly long _totalFrames = ((long)stream.Blocks + stream.Blocks - stream.LoopBlock) * stream.BlockSize;
+        private readonly double _fadeFrames = Math.Max(1, stream.SampleRate * FadeSeconds);
+        private long _frame;
         private readonly short[] _block = new short[stream.BlockSize * stream.Channels];
         private int _position = int.MaxValue;
         private int _length;
@@ -268,9 +278,11 @@ public static class ViewerMusic
                 // Frame by frame, so a mono track plays on both sides.
                 var left = _block[_position * stream.Channels] / 32768f;
                 var right = stream.Channels > 1 ? _block[_position * stream.Channels + 1] / 32768f : left;
-                buffer[offset + written++] = left;
-                buffer[offset + written++] = right;
+                var gain = (float)Math.Clamp(Math.Min(_frame, _totalFrames - _frame) / _fadeFrames, 0, 1);
+                buffer[offset + written++] = left * gain;
+                buffer[offset + written++] = right * gain;
                 _position++;
+                _frame++;
             }
 
             return written;

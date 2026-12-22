@@ -9,7 +9,7 @@
                 <StackPanel>
                     <TextBlock Text="Colours" Style="{StaticResource SectionTitle}" />
                     <TextBlock Style="{StaticResource Hint}"
-                               Text="Changes show straight away and are kept for the next time you open LocalXI. Themes other than the default give the text a shadow, and PlayOnline gives it a gradient too." />
+                               Text="Changes show straight away and are kept for the next time you open LocalXI. The PlayOnline theme gives the text a shadow and a gradient." />
                     <ListBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="0,6,0,0">
                         <ListBox.ItemsPanel>

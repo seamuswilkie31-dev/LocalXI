@@ -8,8 +8,8 @@ namespace LocalXI.App.Themes;
 
 /// <summary>
 /// Recolours the launcher. The views take their colours from the palette in Theme.xaml through DynamicResource, so a
-/// theme puts brushes of its own colours into the application's resources and the whole window follows. Themes other
-/// than the default also give all text a drop shadow.
+/// theme puts brushes of its own colours into the application's resources and the whole window follows. The PlayOnline
+/// theme also gives all text a drop shadow.
 /// </summary>
 public static class ThemeManager
 {
@@ -57,8 +57,10 @@ public static class ThemeManager
     {
         if (!_hooked)
         {
-            // Every text block passes through here as it loads, including those inside buttons and lists.
-            EventManager.RegisterClassHandler(typeof(TextBlock), FrameworkElement.LoadedEvent, new RoutedEventHandler(OnTextLoaded));
+            // Every text block passes through here when it is first laid out, including those inside buttons, lists and
+            // pages opened later. (Loaded is not enough: WPF skips it for elements without a Loaded handler of their own,
+            // and a class handler doesn't count, so the text on pages never got its shadow.)
+            EventManager.RegisterClassHandler(typeof(TextBlock), FrameworkElement.SizeChangedEvent, new SizeChangedEventHandler(OnTextSized));
             _hooked = true;
         }
 
@@ -77,7 +79,8 @@ public static class ThemeManager
         }
 
         Current = palette is null ? LauncherTheme.Default : theme;
-        _shadow = palette is null ? null : Shadow(theme);
+        // Only the PlayOnline theme has shadows; the others keep their text flat.
+        _shadow = theme == LauncherTheme.PlayOnline ? Shadow() : null;
         foreach (Window window in Application.Current.Windows)
         {
             ApplyShadow(window);
@@ -95,29 +98,41 @@ public static class ThemeManager
         return brush;
     }
 
-    private static DropShadowEffect Shadow(LauncherTheme theme)
+    private static DropShadowEffect Shadow()
     {
-        // The PlayOnline theme's deeper navy shadow gives its text the raised look of the Viewer's.
-        var effect = theme == LauncherTheme.PlayOnline
-            ? new DropShadowEffect { Color = Color.FromRgb(0x02, 0x0C, 0x24), BlurRadius = 4, ShadowDepth = 2, Direction = 300, Opacity = 0.95 }
-            : new DropShadowEffect { Color = Colors.Black, BlurRadius = 3, ShadowDepth = 1.5, Direction = 315, Opacity = 0.8 };
+        // A deep navy shadow gives the text the raised look of the Viewer's.
+        var effect = new DropShadowEffect { Color = Color.FromRgb(0x02, 0x0C, 0x24), BlurRadius = 4, ShadowDepth = 2, Direction = 300, Opacity = 0.95 };
+        effect.SetValue(OursProperty, true);
         effect.Freeze();
         return effect;
     }
 
-    private static void OnTextLoaded(object sender, RoutedEventArgs e)
+    private static void OnTextSized(object sender, SizeChangedEventArgs e)
     {
-        if (sender is TextBlock text && !ReferenceEquals(text.Effect, _shadow))
+        if (sender is TextBlock text)
+        {
+            SetShadow(text);
+        }
+    }
+
+    /// <summary>Gives the text the theme's shadow, or takes LocalXI's away; an effect of the text's own is left alone.</summary>
+    private static void SetShadow(TextBlock text)
+    {
+        if (!ReferenceEquals(text.Effect, _shadow) && (text.Effect is null || text.Effect.GetValue(OursProperty) is true))
         {
             text.Effect = _shadow;
         }
     }
 
+    // Marks the shadows LocalXI made, so switching theme only ever replaces its own.
+    private static readonly DependencyProperty OursProperty =
+        DependencyProperty.RegisterAttached("Ours", typeof(bool), typeof(ThemeManager), new PropertyMetadata(false));
+
     private static void ApplyShadow(DependencyObject parent)
     {
         if (parent is TextBlock text)
         {
-            text.Effect = _shadow;
+            SetShadow(text);
         }
 
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)

@@ -1,5 +1,16 @@
 # Testing status
 
+## Next update (December 2026, in progress)
+
+- **Unit tests** (`dotnet test`, 195 tests) pass.
+- **Track fades**: Technorider rendered through the launcher's track player: it rises from silence over its first two
+  seconds and falls to silence over its last two.
+- **Text shadows** (playtest copy, PlayOnline theme): shown on the Play and Modifiers pages straight after opening,
+  without visiting Themes first.
+- **Mentor icon**: saved through the launcher's own code on the playtest world: on sets `chars.mentor` and the
+  two mentor bits of `chars.settings`, off clears them; the character was put back as it was. Not yet seen in game.
+- **Still to check by ear**: the typing and Backspace sounds, and the fades between tracks in the launcher.
+
 ## 0.5.0 (December 2026, Windows 10 22H2)
 
 - **Unit tests** (`dotnet test`, 195 tests), adding the PlayOnline music decoder (the BGMStream header, both channels
