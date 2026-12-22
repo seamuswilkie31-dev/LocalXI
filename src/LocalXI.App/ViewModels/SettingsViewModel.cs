@@ -45,6 +45,9 @@ public sealed partial class GamepadButtonRow(GamepadAction action) : ObservableO
 
 public sealed partial class SettingsViewModel(MainViewModel main) : PageViewModel(main)
 {
+    /// <summary>The ReShade add-on in the Display box (its own view model; see docs/RESHADE.md).</summary>
+    public ReShadeViewModel ReShade { get; } = new(main);
+
     public ObservableCollection<InstallCheck> GameChecks { get; } = [];
 
     public ObservableCollection<EventRow> EventRows { get; } = [];
@@ -417,6 +420,7 @@ public sealed partial class SettingsViewModel(MainViewModel main) : PageViewMode
 
     public override void OnShown()
     {
+        _ = ReShade.RefreshAsync();
         var config = Launcher.Config;
         FfxiPath = config.FfxiPath ?? "";
         Width = config.Window.Width;

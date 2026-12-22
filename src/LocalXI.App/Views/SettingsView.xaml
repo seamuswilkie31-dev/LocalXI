@@ -1,7 +1,8 @@
 <UserControl x:Class="LocalXI.App.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:audio="clr-namespace:LocalXI.App.Audio">
+             xmlns:audio="clr-namespace:LocalXI.App.Audio"
+             xmlns:views="clr-namespace:LocalXI.App.Views">
     <ScrollViewer Style="{StaticResource PageScroll}">
         <StackPanel>
             <DockPanel Margin="0,0,0,16">
@@ -88,6 +89,7 @@
                               IsEnabled="{Binding DiscordAvailable}" />
                     <TextBlock Style="{StaticResource Hint}" Margin="28,0,0,0" TextWrapping="Wrap"
                                Text="While the Discord app is open, your friends see &quot;Playing LocalXI&quot;, whether you are in the launcher or in game, and how you're playing (solo, hosting or joining, and the era). Never your address or characters." />
+                    <views:ReShadeSection DataContext="{Binding ReShade}" />
                 </StackPanel>
             </Border>
 

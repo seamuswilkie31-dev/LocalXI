@@ -147,15 +147,26 @@ public sealed partial class PlayViewModel : PageViewModel
         }
 
         _watchingGame = true;
+        var startWithoutReShade = false;
         try
         {
             IsGameRunning = true;
+            var usedReShade = Launcher.LastLaunchUsedReShade;
             var ran = await Launcher.Game.WaitForGameToCloseAsync(CancellationToken.None);
             IsGameRunning = false;
             ViewerMusic.FadeIn();
             string? problem = null;
             await Main.RunAsync(async progress => problem = await Launcher.AfterGameClosedAsync(ran, progress));
             AfterServerStopped();
+            if (usedReShade && ran is { } time && time < LocalXI.Core.Graphics.ReShadePackageManager.CrashWindow)
+            {
+                // The ReShade add-on's safety net: offer to start again on plain Direct3D 8 (docs/RESHADE.md).
+                startWithoutReShade = MessageBox.Show(
+                    $"The game closed {time.TotalSeconds:0} seconds after starting, with ReShade on.\n\nTurn ReShade off and start again on the game's own Direct3D 8? You can switch it back on in Settings.",
+                    "LocalXI", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+                problem = null;
+            }
+
             if (problem is not null)
             {
                 await RefreshWarningsAsync();
@@ -166,6 +177,13 @@ public sealed partial class PlayViewModel : PageViewModel
         {
             _watchingGame = false;
             IsGameRunning = Launcher.Game.IsGameRunning;
+        }
+
+        if (startWithoutReShade)
+        {
+            Launcher.Config.ReShade.Enabled = false;
+            Launcher.SaveConfig();
+            await PlayCommand.ExecuteAsync(null);
         }
     }
 

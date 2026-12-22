@@ -64,6 +64,9 @@ public sealed class LauncherConfig
     /// <summary>How the launcher looks (the Themes page).</summary>
     public AppearanceSettings Appearance { get; set; } = new();
 
+    /// <summary>The optional ReShade add-on (Settings, Display box).</summary>
+    public ReShadeSettings ReShade { get; set; } = new();
+
     public bool RunsLocalServer => Mode != PlayMode.Join;
 }
 

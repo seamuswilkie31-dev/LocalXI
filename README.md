@@ -147,6 +147,15 @@ which lays them over the game's files without changing them. Tick **Use texture 
 packs folder** (`%LOCALAPPDATA%\LocalXI\Texture Packs`), put each pack in its own folder (the one holding its `ROM`
 folders), press **Refresh**, tick the packs you want and put them in order: packs higher in the list win.
 
+### ReShade (optional)
+
+Settings → Display can download an optional **ReShade add-on**: post-processing (SMAA anti-aliasing, sharpening and
+colour, or shaders of your own such as RTGI) through crosire's d3d8to9, which runs the game on Direct3D 9. Nothing is
+downloaded until you press **Download & Install ReShade**, every file is checked against a pinned SHA-256, and with it
+switched off the game runs on its own Direct3D 8 with none of ReShade's files in its folder. In game, **Home** opens
+ReShade's menu. If the game closes within seconds of starting with ReShade on, LocalXI offers to start again
+without it. Details, and how to take the add-on out of the launcher, are in [docs/RESHADE.md](docs/RESHADE.md).
+
 ## Controllers
 
 **Settings → Controller → Set up my controller here** sets the game's controller up from LocalXI instead of

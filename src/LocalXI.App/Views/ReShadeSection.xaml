@@ -1,0 +1,50 @@
+<!-- The ReShade add-on inside the Settings page's Display box. Self-contained: see docs/RESHADE.md to take it out. -->
+<UserControl x:Class="LocalXI.App.Views.ReShadeSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Margin="0,16,0,0">
+        <Border BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,1,0,0" Margin="0,0,0,12" />
+        <TextBlock Text="ReShade add-on" FontWeight="SemiBold" FontSize="15" Margin="0,0,0,4" />
+
+        <!-- Not downloaded yet -->
+        <StackPanel Visibility="{Binding ShowDownload, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Style="{StaticResource Hint}"
+                       Text="Optional post-processing for FINAL FANTASY XI: sharper edges and image, richer colour, and room for shaders of your own (such as RTGI). d3d8to9 runs the game on Direct3D 9 so ReShade can draw its effects. Nothing is downloaded until you press the button, and you can switch back to the game's own Direct3D 8 at any time." />
+            <TextBlock Style="{StaticResource Hint}" Text="{Binding Versions}" />
+            <StackPanel Orientation="Horizontal" Margin="0,2,0,4">
+                <Button Style="{StaticResource PrimaryButton}" Content="Download &amp; Install ReShade" Command="{Binding DownloadCommand}" Padding="16,7" />
+                <ProgressBar Width="220" Height="8" Margin="14,0,0,0" VerticalAlignment="Center" Maximum="100" Value="{Binding Progress}"
+                             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Downloaded -->
+        <StackPanel Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVisibility}}">
+            <CheckBox Content="Enable ReShade post-processing" IsChecked="{Binding Enabled}" Margin="0,4,0,2" />
+            <TextBlock Style="{StaticResource Hint}" Margin="28,0,0,8"
+                       Text="Takes effect the next time you press Play. Off, the game starts on plain Direct3D 8 with none of ReShade's files in its folder; the download is kept. In game, Home opens ReShade's menu." />
+            <StackPanel Orientation="Horizontal" Margin="28,0,0,2" IsEnabled="{Binding Enabled}">
+                <TextBlock Text="Shader preset" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <ComboBox ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}" Width="160" />
+            </StackPanel>
+            <TextBlock Style="{StaticResource Hint}" Margin="28,0,0,8"
+                       Text="Default: SMAA anti-aliasing, LumaSharpen and Vibrance. Minimal: SMAA only. Custom: yours to change in ReShade's menu, and kept as you leave it (changes made to Default or Minimal are reset at the next launch)." />
+            <WrapPanel Margin="28,0,0,4">
+                <Button Content="Open custom shaders folder" Command="{Binding OpenCustomShadersFolderCommand}" Margin="0,0,10,6" />
+                <Button Content="Use my own d3d8.dll..." Command="{Binding ChooseOwnWrapperCommand}" Margin="0,0,10,6" />
+                <Button Content="Go back to d3d8to9" Command="{Binding UseBuiltInWrapperCommand}" Margin="0,0,10,6"
+                        Visibility="{Binding HasOwnWrapper, Converter={StaticResource BoolToVisibility}}" />
+            </WrapPanel>
+            <TextBlock Style="{StaticResource Hint}" Margin="28,0,0,4" Text="{Binding OwnWrapperNote}"
+                       Visibility="{Binding OwnWrapperNote, Converter={StaticResource NullToVisibility}}" />
+            <TextBlock Style="{StaticResource Hint}" Margin="28,0,0,4"
+                       Text="Drop .fx shaders into the custom shaders folder and they show up in ReShade's menu. A d3d8.dll of your own (for example atom0s's dx8to9) replaces d3d8to9; a d3d8.ini beside it comes along." />
+            <TextBlock Margin="28,4,0,0">
+                <Hyperlink Command="{Binding UninstallCommand}" Foreground="{DynamicResource SubtleTextBrush}">Uninstall ReShade add-on</Hyperlink>
+            </TextBlock>
+        </StackPanel>
+
+        <TextBlock Style="{StaticResource Hint}" Text="{Binding Status}" Margin="0,4,0,0"
+                   Visibility="{Binding Status, Converter={StaticResource NullToVisibility}}" />
+    </StackPanel>
+</UserControl>

@@ -71,6 +71,12 @@ public sealed class LauncherService : IAsyncDisposable
 
     public CharacterEditor Characters => new(Database);
 
+    /// <summary>The optional ReShade add-on (Settings, Display box).</summary>
+    public LocalXI.Core.Graphics.ReShadePackageManager ReShade => new(Paths, Http);
+
+    /// <summary>Whether the last launch had ReShade loaded, for the offer to start again without it if the game closes at once.</summary>
+    public bool LastLaunchUsedReShade { get; private set; }
+
     public LoginClient LoginClient => LoginClient.ForXiloaderVersion(Manifest["xiloader"].Version);
 
     /// <summary>The address the game's loader connects to.</summary>
@@ -482,9 +488,22 @@ public sealed class LauncherService : IAsyncDisposable
             Game.WriteBootConfig(GameServerAddress, Config.Account, Config.Window, Config.Gamepad, pivot, region);
         }
 
+        // ReShade's files go into the bootloader folder only for this launch, and only when switched on; otherwise this
+        // makes sure none are left there, so the game runs on plain Direct3D 8.
+        LastLaunchUsedReShade = ReShade.PrepareForLaunch(Config.ReShade, Paths.ScreenshotsDir, message => Logs.Add("launcher", message));
+
         progress?.Report(OperatingSystemInfo.IsWine ? "Launching the game..." : "Launching the game - Windows will ask for permission...");
 
-        Game.Launch(Config.UseAshita, GameServerAddress, Config.Account, region);
+        try
+        {
+            Game.Launch(Config.UseAshita, GameServerAddress, Config.Account, region);
+        }
+        catch
+        {
+            ReShade.Teardown(Config.ReShade);
+            LastLaunchUsedReShade = false;
+            throw;
+        }
     }
 
     /// <summary>
@@ -518,6 +537,7 @@ public sealed class LauncherService : IAsyncDisposable
     /// <returns>A message for the player when the game closed straight after starting, otherwise null.</returns>
     public async Task<string?> AfterGameClosedAsync(TimeSpan? ran, IProgress<string>? progress)
     {
+        ReShade.Teardown(Config.ReShade, message => Logs.Add("launcher", message));
         if (ran is null || ran < GameDiagnostics.EarlyExit)
         {
             // It didn't really start. Keep the server running so the next try doesn't wait for it to load again.

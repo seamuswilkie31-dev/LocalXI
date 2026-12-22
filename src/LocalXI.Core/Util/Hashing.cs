@@ -11,5 +11,13 @@ public static class Hashing
         return Convert.ToHexStringLower(hash);
     }
 
+    /// <summary>The synchronous form, for code that needs the answer straight away (never block on the async one:
+    /// on the launcher's UI thread that deadlocks).</summary>
+    public static string Sha256File(string path)
+    {
+        using var stream = File.OpenRead(path);
+        return Convert.ToHexStringLower(SHA256.HashData(stream));
+    }
+
     public static bool HashEquals(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 }
