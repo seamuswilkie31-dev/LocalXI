@@ -68,6 +68,11 @@ public sealed class ReShadePackageManager(AppPaths paths, HttpClient http)
     private const string ReShadeDll = "d3d9.dll";
     private const string StagedListName = "staged.json";
 
+    /// <summary>The player's ReShade.ini from their last session (with what they changed in ReShade's menu), and the
+    /// launcher preset that session started with.</summary>
+    private const string UserIniName = "user-ReShade.ini";
+    private const string UserIniPresetName = "user-ReShade.preset";
+
     // ReShade's own files next to its DLL; nothing else uses these names, so they always go with it.
     private static readonly string[] ReShadeFiles = ["ReShade.ini", "ReShade.log", "ReShadePreset.ini"];
 
@@ -82,6 +87,10 @@ public sealed class ReShadePackageManager(AppPaths paths, HttpClient http)
 
     public ReShadeManifest Manifest { get; } = ReShadeManifest.LoadEmbedded();
 
+    /// <summary>For tests: the same manager with other pinned files (stand-ins they can install).</summary>
+    internal ReShadePackageManager(AppPaths paths, HttpClient http, ReShadeManifest manifest)
+        : this(paths, http) => Manifest = manifest;
+
     /// <summary>Where the downloaded add-on lives: graphics\reshade under the launcher's data folder.</summary>
     public string Root => Path.Combine(paths.DataRoot, "graphics", "reshade");
 
@@ -94,6 +103,8 @@ public sealed class ReShadePackageManager(AppPaths paths, HttpClient http)
     public string BootloaderDir => Path.Combine(paths.AshitaDir, "bootloader");
 
     private string OwnWrapperDir => Path.Combine(Root, "own-wrapper");
+    private string UserIniPath => Path.Combine(Root, UserIniName);
+    private string UserIniPresetPath => Path.Combine(Root, UserIniPresetName);
     private string WrapperPath => Path.Combine(Root, Manifest["d3d8to9"].InstallPath);
     private string ReShadePath => Path.Combine(Root, Manifest["reshade"].InstallPath);
     private string ShadersDir => Path.Combine(Root, Manifest["reshade-shaders"].InstallPath);
@@ -427,7 +438,8 @@ public sealed class ReShadePackageManager(AppPaths paths, HttpClient http)
 
             Stage(staged, ReShadePath, ReShadeDll);
             WritePresets();
-            File.WriteAllText(Path.Combine(BootloaderDir, "ReShade.ini"), BuildIni(settings, screenshotsDir), Encoding.UTF8);
+            File.WriteAllText(Path.Combine(BootloaderDir, "ReShade.ini"), BuildLaunchIni(settings, screenshotsDir), Encoding.UTF8);
+            File.WriteAllText(UserIniPresetPath, PresetName(settings));
             log?.Invoke($"ReShade {Manifest["reshade"].Version} on ({PresetName(settings)} preset, {(HasOwnWrapper(settings) ? "your own d3d8.dll" : "d3d8to9 " + Manifest["d3d8to9"].Version)}).");
             return true;
         }
@@ -468,6 +480,13 @@ public sealed class ReShadePackageManager(AppPaths paths, HttpClient http)
             known.Add(own);
         }
 
+        // Keep what the player changed in ReShade's menu (depth, keys, preprocessor definitions...) for next time.
+        // Only after a launch LocalXI set up, so a ReShade.ini someone else left in the folder isn't taken for theirs.
+        if (staged.Count > 0)
+        {
+            SaveUserIni(log);
+        }
+
         var removed = 0;
         foreach (var name in new[] { WrapperDll, ReShadeDll })
         {
@@ -495,6 +514,22 @@ public sealed class ReShadePackageManager(AppPaths paths, HttpClient http)
         if (removed > 0)
         {
             log?.Invoke("ReShade's files were taken out of the game folder; the game runs on plain Direct3D 8 until it's switched on again.");
+        }
+    }
+
+    private void SaveUserIni(Action<string>? log)
+    {
+        var ini = Path.Combine(BootloaderDir, "ReShade.ini");
+        try
+        {
+            if (File.Exists(ini) && Directory.Exists(Root))
+            {
+                File.Copy(ini, UserIniPath, overwrite: true);
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            log?.Invoke($"Couldn't keep ReShade's settings from this session ({e.Message}); the next launch starts from LocalXI's.");
         }
     }
 
@@ -562,7 +597,8 @@ public sealed class ReShadePackageManager(AppPaths paths, HttpClient http)
         var effects = new[] { Path.Combine(ShadersDir, "Shaders"), Path.Combine(SweetFxDir, "Shaders"), CustomShadersDir }.Select(Recursive);
         var textures = new[] { Path.Combine(ShadersDir, "Textures"), Path.Combine(SweetFxDir, "Textures"), CustomShadersDir }.Select(Recursive);
         var ini = new StringBuilder();
-        ini.Append("; Written by LocalXI before each launch with ReShade on; changes here are replaced next time.\r\n");
+        ini.Append("; Written by LocalXI before each launch with ReShade on. Changes made in ReShade's menu are kept between\r\n");
+        ini.Append("; sessions; the shader, texture, cache and screenshot folders are always set by LocalXI.\r\n");
         ini.Append("[GENERAL]\r\n");
         ini.Append($"EffectSearchPaths={string.Join(',', effects)}\r\n");
         ini.Append($"TextureSearchPaths={string.Join(',', textures)}\r\n");
@@ -587,11 +623,156 @@ public sealed class ReShadePackageManager(AppPaths paths, HttpClient http)
         return ini.ToString();
     }
 
+    /// <summary>Folders LocalXI always sets, whatever the saved ini says (they move if the data folder does).</summary>
+    private static readonly (string Section, string Key)[] LauncherOwnedKeys =
+    [
+        ("GENERAL", "EffectSearchPaths"),
+        ("GENERAL", "TextureSearchPaths"),
+        ("GENERAL", "IntermediateCachePath"),
+        ("SCREENSHOT", "SavePath"),
+    ];
+
+    /// <summary>
+    /// The ReShade.ini for this launch: LocalXI's own, with the player's last session laid over it when there is one.
+    /// </summary>
+    private string BuildLaunchIni(ReShadeSettings settings, string screenshotsDir)
+    {
+        var launcher = BuildIni(settings, screenshotsDir);
+        try
+        {
+            if (!File.Exists(UserIniPath))
+            {
+                return launcher;
+            }
+
+            // The preset picked in Settings wins once it changes; until then, one picked in ReShade's menu stays.
+            var presetUnchanged = File.Exists(UserIniPresetPath) &&
+                string.Equals(File.ReadAllText(UserIniPresetPath).Trim(), PresetName(settings), StringComparison.Ordinal);
+            return MergeIni(launcher, File.ReadAllText(UserIniPath), presetUnchanged);
+        }
+        catch (IOException)
+        {
+            return launcher;
+        }
+    }
+
+    /// <summary>
+    /// The player's saved ReShade.ini with LocalXI's folders put back: everything they changed stays, settings they
+    /// don't have come from LocalXI's, and the shader, texture, cache and screenshot folders are always LocalXI's.
+    /// PresetPath stays theirs only when <paramref name="keepUserPreset"/> and that preset file still exists.
+    /// </summary>
+    internal static string MergeIni(string launcherIni, string userIni, bool keepUserPreset)
+    {
+        var launcher = ParseIni(launcherIni);
+        var merged = ParseIni(userIni);
+        foreach (var section in launcher)
+        {
+            var target = merged.Find(s => string.Equals(s.Name, section.Name, StringComparison.OrdinalIgnoreCase));
+            if (target is null)
+            {
+                merged.Add(target = new IniSection(section.Name));
+            }
+
+            foreach (var (key, value) in section.Entries)
+            {
+                var index = target.Entries.FindIndex(e => string.Equals(e.Key, key, StringComparison.OrdinalIgnoreCase));
+                var owned = LauncherOwnedKeys.Any(k => string.Equals(k.Section, section.Name, StringComparison.OrdinalIgnoreCase) &&
+                                                       string.Equals(k.Key, key, StringComparison.OrdinalIgnoreCase));
+                if (string.Equals(key, "PresetPath", StringComparison.OrdinalIgnoreCase))
+                {
+                    owned = !(keepUserPreset && index >= 0 && File.Exists(target.Entries[index].Value));
+                }
+
+                if (index < 0)
+                {
+                    target.Entries.Add(new(key, value));
+                }
+                else if (owned)
+                {
+                    target.Entries[index] = new(key, value);
+                }
+            }
+        }
+
+        var text = new StringBuilder();
+        foreach (var comment in launcherIni.Split('\n').Select(l => l.TrimEnd('\r')).TakeWhile(l => l.StartsWith(';')))
+        {
+            text.Append(comment).Append("\r\n");
+        }
+
+        foreach (var section in merged.Where(s => s.Entries.Count > 0))
+        {
+            if (section.Name.Length > 0)
+            {
+                text.Append(text.Length > 0 ? "\r\n" : "").Append('[').Append(section.Name).Append("]\r\n");
+            }
+
+            foreach (var (key, value) in section.Entries)
+            {
+                text.Append(key).Append('=').Append(value).Append("\r\n");
+            }
+        }
+
+        return text.ToString();
+    }
+
+    internal sealed class IniSection(string name)
+    {
+        public string Name { get; } = name;
+        public List<KeyValuePair<string, string>> Entries { get; } = [];
+    }
+
+    /// <summary>Sections and key=value lines, in file order; comments and blank lines are dropped.</summary>
+    internal static List<IniSection> ParseIni(string text)
+    {
+        var current = new IniSection("");
+        var sections = new List<IniSection> { current };
+        foreach (var raw in text.Split('\n'))
+        {
+            var line = raw.Trim();
+            if (line.Length == 0 || line.StartsWith(';') || line.StartsWith('#'))
+            {
+                continue;
+            }
+
+            if (line.StartsWith('[') && line.EndsWith(']'))
+            {
+                var name = line[1..^1].Trim();
+                current = sections.Find(s => string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase)) ?? new IniSection(name);
+                if (!sections.Contains(current))
+                {
+                    sections.Add(current);
+                }
+
+                continue;
+            }
+
+            var equals = line.IndexOf('=');
+            if (equals > 0)
+            {
+                var key = line[..equals].Trim();
+                var value = line[(equals + 1)..].Trim();
+                var index = current.Entries.FindIndex(e => string.Equals(e.Key, key, StringComparison.OrdinalIgnoreCase));
+                if (index >= 0)
+                {
+                    current.Entries[index] = new(key, value);
+                }
+                else
+                {
+                    current.Entries.Add(new(key, value));
+                }
+            }
+        }
+
+        return sections;
+    }
+
     // ------------------------------------------------------------ uninstall
 
     /// <summary>
     /// Takes the add-on back out completely: out of the bootloader folder, then its downloaded files. The player's
-    /// custom shaders stay unless <paramref name="keepCustomShaders"/> is false. ReShade is switched off.
+    /// custom shaders stay unless <paramref name="keepCustomShaders"/> is false, and so do the ReShade settings they changed
+    /// in game. ReShade is switched off.
     /// </summary>
     public Task UninstallAsync(ReShadeSettings settings, bool keepCustomShaders = true, Action<string>? log = null) => Task.Run(() =>
     {
@@ -608,6 +789,12 @@ public sealed class ReShadePackageManager(AppPaths paths, HttpClient http)
 
             foreach (var file in Directory.EnumerateFiles(Root))
             {
+                // The player's saved ReShade settings go with their custom shaders.
+                if (keepCustomShaders && (file == UserIniPath || file == UserIniPresetPath))
+                {
+                    continue;
+                }
+
                 File.Delete(file);
             }
 
@@ -628,6 +815,9 @@ public sealed class ReShadePackageManager(AppPaths paths, HttpClient http)
 
     public bool HasCustomShaders() =>
         Directory.Exists(CustomShadersDir) && Directory.EnumerateFileSystemEntries(CustomShadersDir).Any();
+
+    /// <summary>Whether ReShade settings from an earlier session are saved (changes made in ReShade's menu).</summary>
+    public bool HasSavedSettings() => File.Exists(UserIniPath);
 
     // ------------------------------------------------------------ helpers
 

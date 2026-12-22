@@ -197,10 +197,10 @@ public sealed partial class ReShadeViewModel : ObservableObject
 
         var manager = Manager;
         var keepCustom = true;
-        if (manager.HasCustomShaders())
+        if (manager.HasCustomShaders() || manager.HasSavedSettings())
         {
             var answer = MessageBox.Show(
-                "Keep the shaders you added to the custom shaders folder?\n\nYes keeps them for next time, No deletes them too.",
+                "Keep your custom shaders and the ReShade settings you changed in game?\n\nYes keeps them for next time, No deletes them too.",
                 "Uninstall ReShade", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
             if (answer == MessageBoxResult.Cancel)
             {

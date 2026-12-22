@@ -24,6 +24,125 @@ public sealed class ReShadeTests : IDisposable
         }
     }
 
+    /// <summary>A manager whose pinned files are small stand-ins, installed, so launches can be staged for real.</summary>
+    private ReShadePackageManager InstallStandIns()
+    {
+        var paths = new AppPaths(_root, Path.Combine(_root, "user"));
+        var root = _manager.Root;
+        Directory.CreateDirectory(Path.Combine(root, "shaders", "reshade-shaders", "Shaders"));
+        Directory.CreateDirectory(Path.Combine(root, "shaders", "sweetfx", "Shaders"));
+        File.WriteAllText(Path.Combine(root, "shaders", "reshade-shaders", "Shaders", "ReShade.fxh"), "// stand-in");
+        File.WriteAllText(Path.Combine(root, "d3d8.dll"), "stand-in d3d8to9");
+        File.WriteAllText(Path.Combine(root, "ReShade32.dll"), "stand-in ReShade");
+        var hashes = new Dictionary<string, string>
+        {
+            ["d3d8to9"] = Util.Hashing.Sha256File(Path.Combine(root, "d3d8.dll")),
+            ["reshade"] = Util.Hashing.Sha256File(Path.Combine(root, "ReShade32.dll")),
+        };
+        var parts = _manager.Manifest.Parts.Select(p => new ReShadePart
+        {
+            Id = p.Id, Name = p.Name, Version = p.Version, Kind = p.Kind, Url = p.Url, InstallAs = p.InstallAs, Entry = p.Entry,
+            Sha256 = p.Id == "d3d8to9" ? hashes["d3d8to9"] : p.Sha256,
+            EntrySha256 = p.Id == "reshade" ? hashes["reshade"] : p.EntrySha256,
+        }).ToList();
+        var manager = new ReShadePackageManager(paths, new HttpClient(), new ReShadeManifest { FormatVersion = 1, Parts = parts });
+        Assert.True(manager.IsInstalled());
+        return manager;
+    }
+
+    private string StagedIni => Path.Combine(_manager.BootloaderDir, "ReShade.ini");
+
+    private static string? IniValue(string ini, string section, string key) =>
+        ReShadePackageManager.ParseIni(ini).Find(s => s.Name == section)?.Entries.Find(e => e.Key == key).Value;
+
+    [Fact]
+    public void ChangesMadeInGame_AreKeptForTheNextLaunch_AndTheSettingsPresetStillWins()
+    {
+        var manager = InstallStandIns();
+        var settings = new ReShadeSettings { Enabled = true, ActiveShaderPreset = "Default" };
+        Assert.True(manager.PrepareForLaunch(settings, _root));
+        var launcherEffects = IniValue(File.ReadAllText(StagedIni), "GENERAL", "EffectSearchPaths");
+        var custom = Path.Combine(manager.PresetsDir, "Custom.ini");
+
+        // In game, ReShade rewrites its ini: depth and keys changed, Custom picked, and a stale shader folder.
+        File.WriteAllText(StagedIni, string.Join("\r\n",
+            "[ADDON]", "GenericDepth=1",
+            "[DEPTH]", "DepthCopyAtClearIndex=2",
+            "[GENERAL]", @"EffectSearchPaths=C:\Somewhere\Else\**", "PresetPath=" + custom,
+            "PreprocessorDefinitions=RESHADE_DEPTH_LINEARIZATION_FAR_PLANE=2000",
+            "[INPUT]", "KeyOverlay=113,0,0,0"));
+        manager.Teardown(settings);
+
+        Assert.False(File.Exists(StagedIni));
+        Assert.True(manager.HasSavedSettings());
+
+        Assert.True(manager.PrepareForLaunch(settings, _root));
+        var ini = File.ReadAllText(StagedIni);
+        Assert.Equal("1", IniValue(ini, "ADDON", "GenericDepth"));
+        Assert.Equal("2", IniValue(ini, "DEPTH", "DepthCopyAtClearIndex"));
+        Assert.Equal("113,0,0,0", IniValue(ini, "INPUT", "KeyOverlay"));
+        Assert.Equal("RESHADE_DEPTH_LINEARIZATION_FAR_PLANE=2000", IniValue(ini, "GENERAL", "PreprocessorDefinitions"));
+        Assert.Equal(custom, IniValue(ini, "GENERAL", "PresetPath"));
+        Assert.Equal(launcherEffects, IniValue(ini, "GENERAL", "EffectSearchPaths"));
+        Assert.Equal(_root, IniValue(ini, "SCREENSHOT", "SavePath"));
+        Assert.Equal("1", IniValue(ini, "DEPTH", "DepthCopyBeforeClears")); // filled in from LocalXI's own
+        manager.Teardown(settings);
+
+        // A preset picked in Settings afterwards replaces the one picked in game, and nothing else.
+        settings.ActiveShaderPreset = "Minimal";
+        Assert.True(manager.PrepareForLaunch(settings, _root));
+        ini = File.ReadAllText(StagedIni);
+        Assert.Equal(Path.Combine(manager.PresetsDir, "Minimal.ini"), IniValue(ini, "GENERAL", "PresetPath"));
+        Assert.Equal("2", IniValue(ini, "DEPTH", "DepthCopyAtClearIndex"));
+        manager.Teardown(settings);
+    }
+
+    [Fact]
+    public void Teardown_DoesNotKeepAnIniFromALaunchItDidNotSetUp()
+    {
+        var manager = InstallStandIns();
+        File.WriteAllText(StagedIni, "[DEPTH]\r\nDepthCopyAtClearIndex=7");
+
+        manager.Teardown(new ReShadeSettings());
+
+        Assert.False(File.Exists(StagedIni));
+        Assert.False(manager.HasSavedSettings());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Uninstall_KeepsTheSavedSettingsOnlyWithTheCustomFiles(bool keep)
+    {
+        var manager = InstallStandIns();
+        var settings = new ReShadeSettings { Enabled = true };
+        Assert.True(manager.PrepareForLaunch(settings, _root));
+        manager.Teardown(settings);
+        Assert.True(manager.HasSavedSettings());
+
+        await manager.UninstallAsync(settings, keepCustomShaders: keep);
+
+        Assert.Equal(keep, manager.HasSavedSettings());
+        Assert.False(manager.IsInstalled());
+        Assert.False(settings.Enabled);
+    }
+
+    [Fact]
+    public void MergeIni_KeepsThePlayersValues_AndPutsBackLauncherFolders()
+    {
+        const string launcher = "; header\r\n[GENERAL]\r\nEffectSearchPaths=A\r\nPresetPath=P\r\nPerformanceMode=0\r\n[DEPTH]\r\nDisableINTZ=0\r\n";
+        const string user = "[GENERAL]\r\nEffectSearchPaths=old\r\nPresetPath=missing.ini\r\nPerformanceMode=1\r\n[STYLE]\r\nFontSize=16\r\n";
+
+        var merged = ReShadePackageManager.MergeIni(launcher, user, keepUserPreset: true);
+
+        Assert.StartsWith("; header\r\n", merged);
+        Assert.Equal("A", IniValue(merged, "GENERAL", "EffectSearchPaths"));
+        Assert.Equal("P", IniValue(merged, "GENERAL", "PresetPath")); // theirs no longer exists
+        Assert.Equal("1", IniValue(merged, "GENERAL", "PerformanceMode"));
+        Assert.Equal("16", IniValue(merged, "STYLE", "FontSize"));
+        Assert.Equal("0", IniValue(merged, "DEPTH", "DisableINTZ"));
+    }
+
     [Fact]
     public void Manifest_PinsEveryPart()
     {

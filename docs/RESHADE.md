@@ -12,7 +12,7 @@ Nothing until the player presses **Download & Install ReShade**. Every file is p
 | Part | Version | Licence |
 | --- | --- | --- |
 | d3d8to9 `d3d8.dll` | 1.17.0 | BSD-2-Clause |
-| ReShade (`ReShade32.dll`, taken out of `ReShade_Setup_6.9.1.exe`; both hashes pinned) | 6.9.1 | BSD-3-Clause |
+| ReShade with full add-on support (`ReShade32.dll`, taken out of `ReShade_Setup_6.9.1_Addon.exe`; both hashes pinned) | 6.9.1 | BSD-3-Clause |
 | ReShade's standard shaders (`slim` branch) | `fd00221` | per shader |
 | SweetFX shaders (SMAA, LumaSharpen, Vibrance and more) | `93ddf39` | MIT |
 
@@ -20,20 +20,30 @@ atom0s's FFXI-specific dx8to9 isn't downloaded: it is shared only as a file on h
 lasting public link to pin. Players who have it can pick it with **Use my own d3d8.dll...**; a `d3d8.ini` or
 `dx8to9.ini` beside it comes along.
 
+The add-on build is used because the standard one switches off depth-buffer access (and add-ons) when it sees
+network traffic, which FFXI always has, so depth-based shaders such as MXAO drew nothing.
+
 To update a part, change its URL, version and hashes in `reshade.json` (the ReShade entry has two: the setup program's
 `sha256` and the DLL's `entrySha256`).
 
 ## Where the files go
 
 - `<data>\graphics\reshade\`: `d3d8.dll`, `ReShade32.dll`, `shaders\reshade-shaders`, `shaders\sweetfx`, `presets\`,
-  `custom-shaders\` (the player's own `.fx` files), and `own-wrapper\` (a d3d8.dll of the player's own, if picked).
+  `custom-shaders\` (the player's own `.fx` files), `own-wrapper\` (a d3d8.dll of the player's own, if picked), and
+  `user-ReShade.ini` (the ReShade.ini from their last session) with `user-ReShade.preset` (the Settings preset it began with).
   `<data>` is `%LOCALAPPDATA%\LocalXI`, or `LocalXI-data` beside a portable LocalXI.exe.
 - Ashita's `bootloader\` folder, **only while a launch with ReShade on is running**: `d3d8.dll`, `d3d9.dll` and a
   generated `ReShade.ini`. xiloader, the game process, starts from that folder, so Windows loads these first.
 
 Before every launch and after the game closes, LocalXI takes them out again. It removes `d3d8.dll` and `d3d9.dll` only
 when their SHA-256 is one it knows, so a DLL someone put there by hand is never touched (and ReShade isn't loaded on
-top of it). With the add-on off or not installed, the game runs on plain Direct3D 8 with none of these files present.
+top of it). Before it removes `ReShade.ini` after a launch it set up, it saves it as `user-ReShade.ini`, so what the
+player changed in ReShade's menu (depth settings, keys, preprocessor definitions, the preset) is there next time. The next
+launch starts from LocalXI's settings, lays the saved ones over them, and puts back the shader, texture, cache and
+screenshot folders. A preset picked in ReShade's menu stays until a different one is picked in Settings. Uninstalling
+keeps `user-ReShade.ini` along with the custom shaders when the player chooses to keep them.
+
+With the add-on off or not installed, the game runs on plain Direct3D 8 with none of these files present.
 
 ## The safety net
 
