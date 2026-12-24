@@ -6,7 +6,7 @@
     <ScrollViewer Style="{StaticResource PageScroll}">
         <StackPanel>
             <DockPanel Margin="0,0,0,16">
-                <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="Save settings" Command="{Binding SaveCommand}" VerticalAlignment="Center" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource PageButton}" Content="Save settings" Command="{Binding SaveCommand}" VerticalAlignment="Center" />
                 <TextBlock Text="Settings" Style="{StaticResource PageTitle}" Margin="0" />
             </DockPanel>
 

@@ -6,7 +6,7 @@ namespace LocalXI.App.Audio;
 
 /// <summary>
 /// Gives a text box the PlayOnline Viewer's typing sounds: <c>audio:TypingSounds.IsEnabled="True"</c>. Every character
-/// typed plays one of the key sounds at random, and Backspace has a sound of its own.
+/// typed plays one of the key sounds at random; Backspace is silent.
 /// </summary>
 public static class TypingSounds
 {
@@ -25,27 +25,17 @@ public static class TypingSounds
         }
 
         box.PreviewTextInput -= OnTextInput;
-        box.PreviewKeyDown -= OnKeyDown;
         if (e.NewValue is true)
         {
             box.PreviewTextInput += OnTextInput;
-            box.PreviewKeyDown += OnKeyDown;
         }
     }
 
     private static void OnTextInput(object sender, TextCompositionEventArgs e)
     {
-        if (!string.IsNullOrEmpty(e.Text))
+        if (!string.IsNullOrEmpty(e.Text) && e.Text is not ("\b" or "\u007f"))
         {
             ViewerSounds.PlayKey();
-        }
-    }
-
-    private static void OnKeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Back)
-        {
-            ViewerSounds.PlayBackspace();
         }
     }
 }

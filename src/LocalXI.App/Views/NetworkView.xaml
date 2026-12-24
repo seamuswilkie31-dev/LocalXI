@@ -61,7 +61,7 @@
                 </StackPanel>
             </Border>
 
-            <Button Style="{StaticResource PrimaryButton}" Content="Apply" Command="{Binding ApplyCommand}" HorizontalAlignment="Left" Margin="0,0,0,16" />
+            <Button Style="{StaticResource PageButton}" Content="Apply" Command="{Binding ApplyCommand}" HorizontalAlignment="Left" Margin="0,0,0,16" />
 
             <Border Style="{StaticResource Card}" Visibility="{Binding IsHosting, Converter={StaticResource BoolToVisibility}}">
                 <StackPanel>
