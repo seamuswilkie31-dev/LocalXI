@@ -4,7 +4,7 @@
     <ScrollViewer Style="{StaticResource PageScroll}">
         <StackPanel>
             <DockPanel Margin="0,0,0,10">
-                <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="Save addons" Command="{Binding SaveCommand}" VerticalAlignment="Center" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource PageButton}" Content="Save addons" Command="{Binding SaveCommand}" VerticalAlignment="Center" />
                 <Button DockPanel.Dock="Right" Content="Check for updates" Command="{Binding CheckForUpdatesCommand}" VerticalAlignment="Center" Margin="0,0,10,0" />
                 <TextBlock Text="Addons" Style="{StaticResource PageTitle}" Margin="0" />
             </DockPanel>

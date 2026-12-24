@@ -44,7 +44,7 @@
                         <TextBlock Style="{StaticResource Hint}"
                                    Text="Export makes one .xisave file holding every character on this PC: levels, jobs, items, Mog House, quests, missions and story progress. Copy it to the other PC (USB stick, cloud drive, Discord...) and press Import there." />
                         <WrapPanel Margin="0,6,0,0">
-                            <Button Style="{StaticResource PrimaryButton}" Content="Export save..." Command="{Binding ExportCommand}" Margin="0,0,10,8" />
+                            <Button Style="{StaticResource PageButton}" Content="Export save..." Command="{Binding ExportCommand}" Margin="0,0,10,8" />
                             <Button Content="Import save..." Command="{Binding ImportFromFileCommand}" Margin="0,0,10,8" />
                             <Button Content="Back up now" Command="{Binding BackupNowCommand}" Margin="0,0,10,8" />
                             <Button Content="Open saves folder" Command="{Binding OpenSavesFolderCommand}" Margin="0,0,10,8" />

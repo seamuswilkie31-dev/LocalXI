@@ -44,7 +44,7 @@ public static class ThemeManager
             "#4AA6EC>#2A84D2>#1F6DB8", "#06224A", "#6098DA>#2C62AB", "#9CD0F8>#4A8FD8>#2B67B3", "#C2E2FF",
             // Names on the Credits page in plain white: easier to read than the aqua gradient.
             "#FFFFFF",
-            // The Play button's text in chrome white, like the Viewer's own buttons.
+            // The Play button and the pages' main buttons (PageButton) in chrome white, like the Viewer's own buttons.
             "#FFFFFF>#E4F0FC>#C9DDF2",
         ],
     };

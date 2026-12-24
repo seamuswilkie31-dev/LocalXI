@@ -92,6 +92,10 @@
         </Setter>
     </Style>
 
+    <!-- A page's own main button (Save, Apply, Export), with the Play button's text colour. -->
+    <Style x:Key="PageButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+        <Setter Property="Foreground" Value="{DynamicResource PlayTextBrush}" />
+    </Style>
     <Style x:Key="PlayButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
         <Setter Property="Foreground" Value="{DynamicResource PlayTextBrush}" />
         <Setter Property="FontSize" Value="22" />

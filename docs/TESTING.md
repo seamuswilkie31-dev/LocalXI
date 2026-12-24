@@ -1,5 +1,12 @@
 # Testing status
 
+## 0.6.2 (December 2026, Windows 10 22H2)
+
+- **Unit tests** (`dotnet test`, 211 tests) pass.
+- **On screen** (playtest copy, PlayOnline theme): Export save, Save addons, Save settings, Apply (Network) and Save
+  (AH Bot) in the Play button's chrome white. The other themes keep their colours.
+- **Backspace** no longer has a sound; the typing sounds are unchanged. Still to confirm by ear.
+
 ## 0.6.1 (December 2026, Windows 10 22H2)
 
 - **Unit tests** (`dotnet test`, 211 tests) pass, 5 of them new: ReShade.ini changes made in game survive the game
